@@ -28,7 +28,7 @@
   .bsc-mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
   select.bsc-select, button.bsc-select{background:var(--panel2); color:var(--text); border:1px solid var(--line2); border-radius:8px;
     padding:8px 12px; font-size:15px; font-family:inherit; cursor:pointer;}
-  /* The briefing is three pages: 1 Synopsis, 2 New / Repeat / Stylist-wise, 3 General Briefing.
+  /* The briefing is two pages: 1 Synopsis, 2 New / Repeat / Stylist-wise (page 3, HO's General Briefing, removed 2026-11-30 at the user's request).
      On screen they stack with a page band between them; in print each starts a fresh sheet. */
   .brief-page + .brief-page{margin-top:34px;}
   .brief-page-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding-bottom:9px; margin-bottom:14px;
@@ -880,11 +880,10 @@ function renderBriefing(store){
   // Every page repeats the store name in its band, so a printed sheet that gets separated from the
   // other two still says whose it is.
   const pageHead = (n, title, meta) => `<div class="brief-page-head">
-      <span class="brief-page-num">Page ${n} of 3</span>
+      <span class="brief-page-num">Page ${n} of 2</span>
       <span class="brief-page-title">${title}</span>
       <span class="brief-page-meta">${meta}</span>
     </div>`;
-  const hoDate = BRIEFING_CONTENT && BRIEFING_CONTENT.date ? fmtDateNice(BRIEFING_CONTENT.date) : '';
 
   body.innerHTML = `
     <section class="brief-page${d.returns && d.returns.high ? ' has-returns-alert' : ''}">
@@ -898,10 +897,6 @@ function renderBriefing(store){
       ${newCustomerSection(d)}
       ${repeatCustomerSection(d)}
       ${stylistSection(d, store)}
-    </section>
-    <section class="brief-page">
-      ${pageHead(3, 'General Briefing', `${store}${hoDate ? ` &middot; HO points dated ${hoDate}` : ''}`)}
-      ${renderHOContent(store)}
     </section>
   `;
 
@@ -1145,7 +1140,6 @@ function renderSelectPage(){
     <div style="background:var(--panel2); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:14px; color:var(--text-dim);">
       ${BRIEFING_DATA.briefingFor ? `<div><b style="color:var(--text);">Store call-outs for:</b> ${fmtDateNice(BRIEFING_DATA.briefingFor)}</div>` : ''}
       ${salesDate ? `<div style="margin-top:2px;"><b style="color:var(--text);">Sales data through:</b> ${salesDate}</div>` : ''}
-      ${contentDate ? `<div style="margin-top:2px;"><b style="color:var(--text);">HO talking points dated:</b> ${contentDate}</div>` : ''}
     </div>` : '';
 
   root.innerHTML = `
