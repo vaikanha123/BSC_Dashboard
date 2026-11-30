@@ -252,7 +252,7 @@ def build_store(store, sub, tg, ff, ctx, last_day, d_el, d_in, prev_audit):
     prev_upt, prev_aov = ctx['prevMonthStoreUPT'].get(store), ctx['prevMonthStoreAOV'].get(store)
     prev = None
     if prev_upt and prev_aov:
-        prev = {'newUpt': prev_upt.get('newUpt'), 'repUpt': prev_upt.get('repUpt'),
+        prev = {'upt': prev_upt.get('upt'), 'newUpt': prev_upt.get('newUpt'), 'repUpt': prev_upt.get('repUpt'),
                 'newAsp': round(prev_aov['newAov'] / prev_upt['newUpt'], 2) if prev_upt.get('newUpt') else None,
                 'repAsp': round(prev_aov['repAov'] / prev_upt['repUpt'], 2) if prev_upt.get('repUpt') else None,
                 'newAov': prev_aov.get('newAov'), 'repAov': prev_aov.get('repAov')}
@@ -287,6 +287,11 @@ def build_store(store, sub, tg, ff, ctx, last_day, d_el, d_in, prev_audit):
 
     focus = []
     missed = (conv_t - conv) * ff_new if conv is not None and conv_t else 0
+    exp_walkins = None   # new walk-ins expected today: average of recorded days of the same kind (weekday / weekend)
+    if ff_days:
+        wknd = datetime.date.fromisoformat(today).weekday() >= 5
+        same_kind = [v[0] for d, v in ff_days.items() if (datetime.date.fromisoformat(d).weekday() >= 5) == wknd]
+        exp_walkins = round(sum(same_kind) / len(same_kind) if same_kind else ff_new / len(ff_days), 1)
     if missed >= MIN_MISSED_BILLS:
         weekend = datetime.date.fromisoformat(today).weekday() >= 5
         same = [v[0] for d, v in ff_days.items() if (datetime.date.fromisoformat(d).weekday() >= 5) == weekend]
@@ -358,7 +363,9 @@ def build_store(store, sub, tg, ff, ctx, last_day, d_el, d_in, prev_audit):
         'region': REGION_MAP[store], 'monthTarget': round(month_t, 2), 'monthTargetToDate': round(todate_t, 2),
         'achievedTotal': round(ach, 2), 'new': new_block, 'rep': rep_block, 'prevMonth': prev,
         'nps': ctx['npsByStore'].get(store), 'audit': prev_audit, 'stylists': stylists,
-        'today': {'pace': pace, 'yesterday': yesterday, 'focus': focus[:MAX_FOCUS], 'stylistNotes': stylist_notes},
+        'today': {'pace': pace, 'yesterday': yesterday, 'focus': focus[:MAX_FOCUS], 'stylistNotes': stylist_notes,
+                  'expNewWalkins': exp_walkins},
+        'allUpt': round(allseg['units'] / allseg['bills'], 3) if allseg['bills'] else None,
     }
 
 
@@ -550,6 +557,213 @@ def load_audit_scores(month):
     return nps, audit
 
 
+# ---- Page 1 "Today" plan + store/stylist grid (user request 2026-11-27, layout = option C "Grid" of
+# drafts/briefing-options.html): bills still needed to the month target (repeat bills are how LTR moves),
+# calls to make, and each stylist's own list for the day.
+AUDIT_FIT_PATH = os.path.join(ROOT, 'data', 'store_audit_fit.json')
+ORDERS_DIR = os.path.join(ROOT, 'data', 'shopify_orders')   # git-ignored (PII); only on the machine that runs the refresh
+CALLS_PER_REPEAT_BILL = 11   # about 1 in 11 customers called by stores in Oct 2026 bought that month (8.8%, Oct store calling report)
+MAX_DAY_STRETCH = 2         # a day's bill ask is capped at twice the store's / stylist's own daily average so far:
+                            # near month end the whole gap over 1-2 days is not a plan anyone can act on
+SCORE_GOOD, SCORE_WARN = 70, 50   # NPS, fit and compliance colours, as on store-audit.html
+# A missed compliance parameter -> what the store does about it today. "Pre Confirmed" checks that
+# pre-confirmed orders are moved to "ordered" on time, not that every order is pre-confirmed (user, 2026-11-19).
+COMPLIANCE_ACTIONS = {
+    'Footfall': 'Record new and repeat footfall every day',
+    'NPS Calling': 'Make the NPS calls to every passive and detractor customer',
+    'At Store Calling': 'Make the at-store calls for orders ready for pickup',
+    'Delay Calling': 'Call every customer whose order is delayed',
+    'Pre Confirmed': 'Move pre-confirmed orders to "ordered" on time',
+    'Alteration': 'Close alterations on time',
+    'Staff Grooming': 'Check staff grooming before the store opens',
+    'Calling': 'Log every customer call in the calling sheet',
+}
+
+
+def load_stylist_scores(month):
+    """{audit store name: {'nps': {stylist: [promoters, passives, detractors]}, 'fit': {stylist: [very satisfied, n]}}}
+    from the per-reply NPS file and the fit campaign's order IDs (stylist from order_details.csv.gz).
+    Empty when the git-ignored orders folder is not on this machine."""
+    out = {}
+    raw_path = os.path.join(ORDERS_DIR, 'nps_raw.json')
+    if os.path.exists(raw_path):
+        with open(raw_path, encoding='utf-8') as f:
+            raw = json.load(f)
+        if raw.get('month') == month:
+            h = raw['header']
+            i_store, i_grp, i_cnt, i_sty = h.index('Store'), h.index('NPS group'), h.index('Counted in NPS'), h.index('Stylist')
+            for r in raw['rows']:
+                if r[i_cnt] != 'Yes' or not r[i_sty]:
+                    continue
+                c = out.setdefault(NPS_STORES.get(r[i_store], r[i_store]), {}).setdefault('nps', {}).setdefault(r[i_sty], [0, 0, 0])
+                c[{'Promoter': 0, 'Passive': 1, 'Detractor': 2}.get(r[i_grp], 1)] += 1
+    od_path = os.path.join(ORDERS_DIR, 'order_details.csv.gz')
+    if os.path.exists(AUDIT_FIT_PATH) and os.path.exists(od_path):
+        with open(AUDIT_FIT_PATH, encoding='utf-8') as f:
+            fit = json.load(f)
+        want = {}
+        for st, by_month in fit.get('detail', {}).items():
+            for row in by_month.get(month, []):
+                want[row[2]] = (st, row[0])
+        import gzip
+        with gzip.open(od_path, 'rt', encoding='utf-8') as f:
+            for row in csv.DictReader(f):
+                hit = want.get(row['order'])
+                if hit and row.get('stylist'):
+                    c = out.setdefault(hit[0], {}).setdefault('fit', {}).setdefault(row['stylist'], [0, 0])
+                    c[0] += hit[1] == 0
+                    c[1] += 1
+    return out
+
+
+def load_store_fit_and_misses(month):
+    """({audit store: [very satisfied, neutral, not satisfied]}, {audit store: [(param, score, max, week)]}):
+    this month's fit counts, and each compliance parameter scored below its max in its latest week."""
+    fit, misses = {}, {}
+    if os.path.exists(AUDIT_FIT_PATH):
+        with open(AUDIT_FIT_PATH, encoding='utf-8') as f:
+            for st, by_month in json.load(f).get('stores', {}).items():
+                if by_month.get(month):
+                    fit[st] = by_month[month]
+    if os.path.exists(AUDIT_DATA_PATH):
+        with open(AUDIT_DATA_PATH, encoding='utf-8') as f:
+            js = f.read()
+        raw = json.loads(js[js.index('{'):js.rindex('}') + 1])
+        for st, by_week in raw.get('comp', {}).get(month, {}).items():
+            for pi, param in enumerate(raw['compParams']):
+                latest = [(w, v[pi]) for w, v in sorted(by_week.items()) if pi < len(v) and v[pi] and v[pi][1]]
+                if latest:
+                    w, (sc, mx) = latest[-1]
+                    if sc < mx:
+                        misses.setdefault(st, []).append((param, sc, mx, w))
+    return fit, misses
+
+
+def per_day(to_go, done, d_left, d_el):
+    """Bills to ask for today: the gap spread over the days left, at most MAX_DAY_STRETCH x the daily average so far."""
+    if to_go <= 0:
+        return 0
+    return min(math.ceil(to_go / d_left), max(1, math.ceil(MAX_DAY_STRETCH * done / d_el)))
+
+
+def status(done, want):
+    if not want:
+        return 'na'
+    r = done / want
+    return 'good' if r >= 1 else 'warn' if r >= 0.9 else 'bad'
+
+
+def score_status(v):
+    return 'na' if v is None else 'good' if v >= SCORE_GOOD else 'warn' if v >= SCORE_WARN else 'bad'
+
+
+def build_plan(store, d, d_el, d_in, audit_name, sty_scores, store_fit, misses, month_label):
+    """d['plan']: the store row, the stylist rows and today's numbered actions for page 1."""
+    d_left = max(d_in - d_el, 1)
+    frac = d_el / d_in
+    new, rep, t = d['new'], d['rep'], d['today']
+    prev = d.get('prevMonth') or {}
+    new_t, rep_t = new.get('targetOrders') or 0, rep.get('targetOrders') or 0
+    new_go, rep_go = max(new_t - new['achievedBills'], 0), max(rep_t - rep['achievedBills'], 0)
+    rep_day, new_day = per_day(rep_go, rep['achievedBills'], d_left, d_el), per_day(new_go, new['achievedBills'], d_left, d_el)
+    calls = rep_day * CALLS_PER_REPEAT_BILL
+    upt, prev_upt = d.get('allUpt'), prev.get('upt')
+    nps_c = None
+    fit_c = store_fit.get(audit_name)
+    fit = round(fit_c[0] / sum(fit_c) * 100) if fit_c and sum(fit_c) else None
+    sc = sty_scores.get(audit_name, {})
+
+    # ---- stylists with a target this month
+    rows = []
+    for s in d.get('stylists', []):
+        if not s.get('monthTarget'):
+            continue
+        share = s['monthTarget'] / d['monthTarget'] if d['monthTarget'] else 0
+        nb_t, rb_t = round(new_t * share), round(rep_t * share)
+        nb, rb = s['new']['bills'], s['rep']['bills']
+        nb_go, rb_go = max(nb_t - nb, 0), max(rb_t - rb, 0)
+        units = (s['new']['units'] or 0) + (s['rep']['units'] or 0)
+        s_upt = units / s['totalBills'] if s['totalBills'] else None
+        n = sc.get('nps', {}).get(s['name'])
+        f = sc.get('fit', {}).get(s['name'])
+        s_nps = round((n[0] - n[2]) / sum(n) * 100) if n and sum(n) else None
+        s_fit = round(f[0] / f[1] * 100) if f and f[1] else None
+        items = []
+        nb_day, rb_day = per_day(nb_go, nb, d_left, d_el), per_day(rb_go, rb, d_left, d_el)
+        if nb_day or rb_day:
+            items.append(' + '.join(x for x in ((f'{nb_day} new' if nb_day else ''), (f'{rb_day} repeat' if rb_day else '')) if x) + (' bills' if max(nb_day, rb_day) > 1 else ' bill'))
+        if rb_day:
+            items.append(f'{rb_day * CALLS_PER_REPEAT_BILL} calls')
+        if s_upt is not None and upt and s_upt < upt:
+            items.append('Add 1 piece to every bill')
+        cb = (n[1] + n[2]) if n else 0
+        if cb:
+            items.append(f"Call back {cb} NPS customer{'s' if cb > 1 else ''}")
+        rev_go = s['monthTarget'] - s['totalRev']
+        rows.append({
+            'name': s['name'], 'pct': round(s['totalRev'] / s['targetToDate'] * 100) if s.get('targetToDate') else None,
+            'newBills': [nb, nb_t, status(nb, nb_t * frac)], 'repBills': [rb, rb_t, status(rb, rb_t * frac)],
+            'upt': [round(s_upt, 2) if s_upt else None, 'good' if s_upt and upt and s_upt >= upt else 'warn' if s_upt else 'na'],
+            'nps': [s_nps, score_status(s_nps), sum(n) if n else 0], 'fit': [s_fit, score_status(s_fit), f[1] if f else 0],
+            'today': {'amt': s.get('todayTarget'), 'ok': 'Bill targets met' if not (nb_go or rb_go) else None, 'items': items,
+                      'note': (f'{inr(rev_go)} to the month target' if rev_go > 0 else 'Month revenue target hit')},
+        })
+
+    # ---- today's actions for the whole store, the revenue levers first
+    acts = []
+    if rep_go:
+        capped = rep_day < math.ceil(rep_go / d_left)
+        why = ((f"{rep_go} repeat bills to the month target; aim for {rep_day} today (twice your daily average so far). " if capped else
+                f"{rep_day} repeat bill{'s' if rep_day > 1 else ''} {'are' if rep_day > 1 else 'is'} needed {'today' if d_left == 1 else 'a day'}. ")
+               + f"About 1 in {CALLS_PER_REPEAT_BILL} called customers buys. Call customers with an order ready for pickup or a reorder due first.")
+        call_miss = next((m for m in misses.get(audit_name, []) if m[0] == 'Calling'), None)
+        if call_miss:
+            why += f" Log every call (calling compliance: {call_miss[1]:.0f} of {call_miss[2]:.0f} in {month_label} {call_miss[3]})."
+        acts.append([f'{calls} calls to past customers', why])
+    conv, conv_t, exp = new.get('currentConversion'), new.get('targetConversion'), t.get('expNewWalkins')
+    if conv is not None and conv_t and conv < conv_t and exp and exp >= 1:
+        acts.append([f'Bill {math.ceil(exp * conv_t)} of the ~{exp:.0f} new walk-ins',
+                     f'New-customer conversion is {pct(conv)} against a {pct(conv_t)} target. Start a fitting with every new walk-in.'])
+    n_upt, p_upt = new.get('currentUPT'), prev.get('newUpt')
+    if n_upt and p_upt and n_upt < p_upt:
+        every = max(1, round(1 / (p_upt - n_upt)))
+        acts.append([f"Add 1 piece on {'every new bill' if every == 1 else f'every {every}th new bill' if every > 3 else 'every 2nd new bill' if every == 2 else 'every 3rd new bill'}",
+                     f'New-bill UPT is {n_upt:.2f} (it was {p_upt:.2f} last month). Offer a second shirt, trousers or an accessory before billing.'])
+    by_sty = sc.get('nps', {})
+    det = sum(v[2] for v in by_sty.values()); pas = sum(v[1] for v in by_sty.values())
+    if det or pas:
+        who = [k for k, v in by_sty.items() if v[1] + v[2]]
+        parts = ([f"{det} detractor"] if det else []) + ([f"{pas} passive"] if pas else [])
+        acts.append([f'Call back {det + pas} NPS customer{"s" if det + pas > 1 else ""}',
+                     ' and '.join(parts) + ' NPS customer' + ('s' if det + pas > 1 else '') + ' this month'
+                     + (f", from {', '.join(who[:-1]) + ' and ' + who[-1] if len(who) > 1 else who[0]}'s bills." if who else '.')])
+    for param, s_, mx, w in misses.get(audit_name, []):
+        if param == 'Calling' and rep_go:
+            continue   # already in the calls action
+        acts.append([COMPLIANCE_ACTIONS.get(param, f'Fix {param}'), f'{s_:.0f} of {mx:.0f} in {month_label} {w}.'])
+    for note in t.get('stylistNotes', []):
+        if note['kind'] == 'untagged':
+            acts.append(['Tag the stylist on every bill', note['text']])
+
+    nps = d.get('nps')
+    comp = d['audit']['current'] if d.get('audit') else None
+    d['plan'] = {
+        'todayTarget': t['pace'].get('todayTarget'),
+        'bills': {'rep': [rep['achievedBills'], rep_t, rep_go, rep_day], 'new': [new['achievedBills'], new_t, new_go, new_day]},
+        'store': {
+            'pct': round(d['achievedTotal'] / d['monthTargetToDate'] * 100) if d['monthTargetToDate'] else None,
+            'newBills': status(new['achievedBills'], new_t * frac), 'repBills': status(rep['achievedBills'], rep_t * frac),
+            'upt': [round(upt, 2) if upt else None, prev_upt, 'good' if upt and prev_upt and upt >= prev_upt else 'warn' if upt else 'na'],
+            'conv': [conv, conv_t, ('good' if conv >= conv_t else 'bad') if conv is not None and conv_t else 'na'],
+            'nps': [nps, score_status(nps), (d.get('npsMeta') or {}).get('n')],
+            'comp': [comp, score_status(comp), (d.get('audit') or {}).get('currentLabel')],
+            'fit': [fit, score_status(fit), sum(fit_c) if fit_c else 0],
+            'today': {'calls': calls, 'newDay': new_day, 'repDay': rep_day},
+        },
+        'stylists': rows, 'actions': acts, 'callsPerRepeatBill': CALLS_PER_REPEAT_BILL,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--html', required=True)
@@ -559,7 +773,11 @@ def main():
     ap.add_argument('--store-targets-sheet')
     ap.add_argument('--compliance')
     ap.add_argument('--index')
+    ap.add_argument('--orders-dir', help='folder with nps_raw.json + order_details.csv.gz (default data/shopify_orders)')
     a = ap.parse_args()
+    if a.orders_dir:
+        global ORDERS_DIR
+        ORDERS_DIR = a.orders_dir
 
     all_targets = {}
     if os.path.exists(TARGETS_PATH):
@@ -621,6 +839,14 @@ def main():
             got = month_nps.get(store)
             stores[store]['nps'] = got['score'] if got else None
             stores[store]['npsMeta'] = {'label': nps_label, 'n': got['n'] if got else 0}
+
+    sty_scores = load_stylist_scores(month)
+    store_fit, misses = load_store_fit_and_misses(month)
+    audit_name = lambda st: NPS_STORES.get(st, st)
+    for store, v in stores.items():
+        build_plan(store, v, d_el, d_in, audit_name(store), sty_scores, store_fit, misses, MONTHS[int(month[5:]) - 1])
+    if not sty_scores:
+        print('  [note] no per-reply NPS / order details in data/shopify_orders: stylist NPS and fit left blank')
 
     returns = load_returns(index_path, month)
     watch = None
