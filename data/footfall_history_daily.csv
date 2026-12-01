@@ -13574,7 +13574,7 @@ date,store,new,repeat,total
 2026-11-23,Ambience Vasant Kunj,9.0,5.0,14.0
 2026-11-23,Andheri,3.0,3.0,6.0
 2026-11-23,DLF Midtown - Moti Nagar,3.0,2.0,5.0
-2026-11-23,Express Avenue,7.0,2.0,9.0
+2026-11-23,Express Avenue,10.0,9.0,19.0
 2026-11-23,Gurugram,4.0,8.0,12.0
 2026-11-23,Indiranagar,10.0,7.0,17.0
 2026-11-23,Inorbit Mall Malad West,11.0,1.0,12.0
@@ -13725,7 +13725,7 @@ date,store,new,repeat,total
 2026-11-27,"Kalaghoda, Fort",7.0,7.0,14.0
 2026-11-27,Kemps Corner,93.0,40.0,133.0
 2026-11-27,Khan Market,8.0,5.0,13.0
-2026-11-27,Kochi Store,0.0,0.0,0.0
+2026-11-27,Kochi Store,0.0,2.0,2.0
 2026-11-27,Koregaon Park,8.0,6.0,14.0
 2026-11-27,LakeShore Mall,17.0,1.0,18.0
 2026-11-27,Lavelle Road,4.0,4.0,8.0
@@ -13750,7 +13750,7 @@ date,store,new,repeat,total
 2026-11-28,DLF Midtown - Moti Nagar,2.0,5.0,7.0
 2026-11-28,Express Avenue,12.0,12.0,24.0
 2026-11-28,Gurugram,3.0,11.0,14.0
-2026-11-28,Indiranagar,0.0,0.0,0.0
+2026-11-28,Indiranagar,19.0,12.0,31.0
 2026-11-28,Inorbit Mall Malad West,28.0,6.0,34.0
 2026-11-28,Inorbit mall Hyderabad,52.0,11.0,63.0
 2026-11-28,Jaipur Store,4.0,9.0,13.0
@@ -13760,10 +13760,11 @@ date,store,new,repeat,total
 2026-11-28,"Kalaghoda, Fort",17.0,7.0,24.0
 2026-11-28,Kemps Corner,18.0,30.0,48.0
 2026-11-28,Khan Market,8.0,4.0,12.0
+2026-11-28,Kochi Store,2.0,,2.0
 2026-11-28,Koregaon Park,3.0,8.0,11.0
 2026-11-28,LakeShore Mall,22.0,10.0,32.0
 2026-11-28,Lavelle Road,9.0,11.0,20.0
-2026-11-28,"Mall of India, Noida",10.0,3.0,13.0
+2026-11-28,"Mall of India, Noida",15.0,3.0,18.0
 2026-11-28,Oberoi Mall Store,12.0,9.0,21.0
 2026-11-28,Oberoi Sky City,63.0,2.0,65.0
 2026-11-28,PMC Viman Nagar Pune,45.0,5.0,50.0
@@ -13798,17 +13799,53 @@ date,store,new,repeat,total
 2026-11-29,Koregaon Park,13.0,18.0,31.0
 2026-11-29,LakeShore Mall,27.0,5.0,32.0
 2026-11-29,Lavelle Road,4.0,7.0,11.0
-2026-11-29,"Mall of India, Noida",22.0,5.0,27.0
+2026-11-29,"Mall of India, Noida",25.0,8.0,33.0
+2026-11-29,Oberoi Mall Store,10.0,5.0,15.0
 2026-11-29,Oberoi Sky City,65.0,11.0,76.0
 2026-11-29,PMC Viman Nagar Pune,34.0,6.0,40.0
 2026-11-29,"Pali Hill, Bandra",12.0,22.0,34.0
 2026-11-29,Phoenix Marketcity Kurla,22.0,5.0,27.0
 2026-11-29,"Phoenix Marketcity, Whitefield",30.0,8.0,38.0
 2026-11-29,Phoenix Palassio,10.0,8.0,18.0
-2026-11-29,R.K. Salai,,3.0,3.0
+2026-11-29,R.K. Salai,0.0,3.0,3.0
 2026-11-29,Sarath City-Hyderabad,34.0,7.0,41.0
 2026-11-29,Select City,16.0,8.0,24.0
 2026-11-29,Shakespearesarani,6.0,9.0,15.0
 2026-11-29,Sindhu Bhavan Marg,20.0,14.0,34.0
 2026-11-29,South Ex.,4.0,5.0,9.0
+2026-11-29,Vegas Dwarka,16.0,3.0,19.0
 2026-11-29,Viviana Mall,28.0,20.0,48.0
+2026-11-30,Ambience Vasant Kunj,9.0,4.0,13.0
+2026-11-30,Andheri,5.0,1.0,6.0
+2026-11-30,DLF Midtown - Moti Nagar,3.0,2.0,5.0
+2026-11-30,Express Avenue,8.0,2.0,10.0
+2026-11-30,Gurugram,2.0,10.0,12.0
+2026-11-30,Indiranagar,7.0,4.0,11.0
+2026-11-30,Inorbit Mall Malad West,9.0,0.0,9.0
+2026-11-30,Inorbit mall Hyderabad,24.0,3.0,27.0
+2026-11-30,Jaipur Store,3.0,3.0,6.0
+2026-11-30,Jubilee Hills,6.0,8.0,14.0
+2026-11-30,Juhu Store,4.0,4.0,8.0
+2026-11-30,KNK Chennai,6.0,5.0,11.0
+2026-11-30,"Kalaghoda, Fort",12.0,9.0,21.0
+2026-11-30,Kemps Corner,10.0,18.0,28.0
+2026-11-30,Khan Market,10.0,4.0,14.0
+2026-11-30,Kochi Store,1.0,1.0,2.0
+2026-11-30,Koregaon Park,3.0,6.0,9.0
+2026-11-30,LakeShore Mall,10.0,5.0,15.0
+2026-11-30,Lavelle Road,4.0,4.0,8.0
+2026-11-30,"Mall of India, Noida",10.0,5.0,15.0
+2026-11-30,Oberoi Mall Store,5.0,4.0,9.0
+2026-11-30,Oberoi Sky City,27.0,3.0,30.0
+2026-11-30,PMC Viman Nagar Pune,13.0,2.0,15.0
+2026-11-30,"Pali Hill, Bandra",8.0,6.0,14.0
+2026-11-30,Phoenix Marketcity Kurla,7.0,1.0,8.0
+2026-11-30,"Phoenix Marketcity, Whitefield",6.0,4.0,10.0
+2026-11-30,Phoenix Palassio,9.0,4.0,13.0
+2026-11-30,R.K. Salai,0.0,4.0,4.0
+2026-11-30,Sarath City-Hyderabad,12.0,3.0,15.0
+2026-11-30,Select City,4.0,6.0,10.0
+2026-11-30,Shakespearesarani,5.0,7.0,12.0
+2026-11-30,Sindhu Bhavan Marg,10.0,9.0,19.0
+2026-11-30,South Ex.,2.0,1.0,3.0
+2026-11-30,Viviana Mall,10.0,5.0,15.0
