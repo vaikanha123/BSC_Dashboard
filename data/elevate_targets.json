@@ -1,0 +1,579 @@
+{
+ "note": "Project Elevate targets: cohorts and January targets from the Elevate Project 2.0 Action plan tab (TGT column, else lever text). base = Sep-Nov 2026 average (NPS/LTR simple mean; UPT/conversion volume-weighted). dec = halfway. volume = bills/month (UPT), new walk-ins/month (conversion), customer base (LTR). unit_value = ASP (UPT), new-customer AOV (conversion), repeat AOV (LTR). plan_dec/plan_jan = planned revenue uplift in Rs (seasonality Dec 0.97, Jan 0.87).",
+ "window": [
+  "2026-12-01",
+  "2027-01-31"
+ ],
+ "rows": [
+  {
+   "cohort": "NPS",
+   "store": "Mall of India",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 30.0,
+    "2026-10": 54.0,
+    "2026-11": 14.0
+   },
+   "base": 32.66667,
+   "dec": 51.33333,
+   "jan": 70,
+   "hold": false,
+   "volume": null,
+   "unit_value": null,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "NPS",
+   "store": "DLF Midtown",
+   "format": "Mall",
+   "source": "Lever 3 text",
+   "months": {
+    "2026-09": -33.0,
+    "2026-10": 43.0,
+    "2026-11": 50.0
+   },
+   "base": 20.0,
+   "dec": 35.0,
+   "jan": 50,
+   "hold": false,
+   "volume": null,
+   "unit_value": null,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "NPS",
+   "store": "Gurugram",
+   "format": "High street",
+   "source": "TGT",
+   "months": {
+    "2026-09": 67.0,
+    "2026-10": 50.0,
+    "2026-11": -60.0
+   },
+   "base": 19.0,
+   "dec": 44.5,
+   "jan": 70,
+   "hold": false,
+   "volume": null,
+   "unit_value": null,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "NPS",
+   "store": "Ambience VK",
+   "format": "Mall",
+   "source": "Lever 2 text",
+   "months": {
+    "2026-09": 67.0,
+    "2026-10": 45.0,
+    "2026-11": 70.0
+   },
+   "base": 60.66667,
+   "dec": 50,
+   "jan": 50,
+   "hold": true,
+   "volume": null,
+   "unit_value": null,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "NPS",
+   "store": "Palassio",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 100.0,
+    "2026-10": 40.0,
+    "2026-11": 78.0
+   },
+   "base": 72.66667,
+   "dec": 50,
+   "jan": 50,
+   "hold": true,
+   "volume": null,
+   "unit_value": null,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "LTR",
+   "store": "Andheri",
+   "format": "High street",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.0278430057027843,
+    "2026-10": 0.033641160949868076,
+    "2026-11": 0.028069562613837667
+   },
+   "base": 0.02985,
+   "dec": 0.03643,
+   "jan": 0.043,
+   "hold": false,
+   "volume": 3151.1,
+   "unit_value": 14602.9,
+   "plan_dec": 293443,
+   "plan_jan": 526383
+  },
+  {
+   "cohort": "LTR",
+   "store": "Whitefield",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.04108885464817668,
+    "2026-10": 0.0413589364844904,
+    "2026-11": 0.03704510786663761
+   },
+   "base": 0.03983,
+   "dec": 0.04242,
+   "jan": 0.045,
+   "hold": false,
+   "volume": 2184.9,
+   "unit_value": 17100.8,
+   "plan_dec": 93671,
+   "plan_jan": 168028
+  },
+  {
+   "cohort": "LTR",
+   "store": "Gurugram",
+   "format": "High street",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.02333931777378815,
+    "2026-10": 0.018474726574046703,
+    "2026-11": 0.01841962957955928
+   },
+   "base": 0.02008,
+   "dec": 0.02054,
+   "jan": 0.021,
+   "hold": false,
+   "volume": 6900.7,
+   "unit_value": 15283.6,
+   "plan_dec": 47167,
+   "plan_jan": 84609
+  },
+  {
+   "cohort": "LTR",
+   "store": "Vegas Dwarka",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.05032822757111598,
+    "2026-10": 0.05458290422245108,
+    "2026-11": 0.04173246108729979
+   },
+   "base": 0.04888,
+   "dec": 0.06194,
+   "jan": 0.075,
+   "hold": false,
+   "volume": 1063.4,
+   "unit_value": 7754.0,
+   "plan_dec": 104450,
+   "plan_jan": 187364
+  },
+  {
+   "cohort": "LTR",
+   "store": "Select City",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.03606048856145793,
+    "2026-10": 0.03535163595336593,
+    "2026-11": 0.03496503496503496
+   },
+   "base": 0.03546,
+   "dec": 0.03773,
+   "jan": 0.04,
+   "hold": false,
+   "volume": 2839.4,
+   "unit_value": 13347.5,
+   "plan_dec": 83467,
+   "plan_jan": 149724
+  },
+  {
+   "cohort": "LTR",
+   "store": "Jaipur",
+   "format": "High street",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.016428571428571428,
+    "2026-10": 0.024587284861257466,
+    "2026-11": 0.025782055689240288
+   },
+   "base": 0.02227,
+   "dec": 0.02613,
+   "jan": 0.03,
+   "hold": false,
+   "volume": 2970.2,
+   "unit_value": 17032.6,
+   "plan_dec": 189761,
+   "plan_jan": 340396
+  },
+  {
+   "cohort": "LTR",
+   "store": "DLF Midtown",
+   "format": "Mall",
+   "source": "Repeat calling, no number",
+   "months": {
+    "2026-09": 0.0933852140077821,
+    "2026-10": 0.09731543624161074,
+    "2026-11": 0.13095799905615854
+   },
+   "base": 0.10722,
+   "dec": 0.10722,
+   "jan": 0.10722,
+   "hold": true,
+   "volume": 379.1,
+   "unit_value": 9655.5,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "UPT",
+   "store": "Mall of India",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 2.2384937238493725,
+    "2026-10": 2.159851301115242,
+    "2026-11": 2.0878048780487806
+   },
+   "base": 2.1655,
+   "dec": 2.33275,
+   "jan": 2.5,
+   "hold": false,
+   "volume": 248.2,
+   "unit_value": 4900.1,
+   "plan_dec": 197293,
+   "plan_jan": 353906
+  },
+  {
+   "cohort": "UPT",
+   "store": "DLF Midtown",
+   "format": "Mall",
+   "source": "Lever 2 text",
+   "months": {
+    "2026-09": 2.212121212121212,
+    "2026-10": 2.2758620689655173,
+    "2026-11": 2.0344827586206895
+   },
+   "base": 2.1564,
+   "dec": 2.3282,
+   "jan": 2.5,
+   "hold": false,
+   "volume": 74.8,
+   "unit_value": 4475.2,
+   "plan_dec": 55780,
+   "plan_jan": 100059
+  },
+  {
+   "cohort": "UPT",
+   "store": "Andheri",
+   "format": "High street",
+   "source": "TGT",
+   "months": {
+    "2026-09": 2.918918918918919,
+    "2026-10": 2.8323353293413174,
+    "2026-11": 3.22972972972973
+   },
+   "base": 2.98704,
+   "dec": 2.99352,
+   "jan": 3.0,
+   "hold": false,
+   "volume": 161.9,
+   "unit_value": 4607.6,
+   "plan_dec": 4689,
+   "plan_jan": 8411
+  },
+  {
+   "cohort": "UPT",
+   "store": "LakeShore",
+   "format": "Mall",
+   "source": "Lever 3 text",
+   "months": {
+    "2026-09": 2.6,
+    "2026-10": 2.015873015873016,
+    "2026-11": 2.6444444444444444
+   },
+   "base": 2.36877,
+   "dec": 2.43439,
+   "jan": 2.5,
+   "hold": false,
+   "volume": 104.9,
+   "unit_value": 4419.6,
+   "plan_dec": 29521,
+   "plan_jan": 52955
+  },
+  {
+   "cohort": "UPT",
+   "store": "Vegas Dwarka",
+   "format": "Mall",
+   "source": "Lever 1 text",
+   "months": {
+    "2026-09": 1.9639639639639639,
+    "2026-10": 1.7226890756302522,
+    "2026-11": 1.76
+   },
+   "base": 1.81967,
+   "dec": 1.90984,
+   "jan": 2.0,
+   "hold": false,
+   "volume": 105.5,
+   "unit_value": 4076.9,
+   "plan_dec": 37622,
+   "plan_jan": 67487
+  },
+  {
+   "cohort": "UPT",
+   "store": "Ambience VK",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 2.786096256684492,
+    "2026-10": 2.444976076555024,
+    "2026-11": 2.3619909502262444
+   },
+   "base": 2.51864,
+   "dec": 2.63432,
+   "jan": 2.75,
+   "hold": false,
+   "volume": 217.0,
+   "unit_value": 5197.9,
+   "plan_dec": 126568,
+   "plan_jan": 227039
+  },
+  {
+   "cohort": "UPT",
+   "store": "Select City",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 2.389473684210526,
+    "2026-10": 2.523316062176166,
+    "2026-11": 2.1797752808988764
+   },
+   "base": 2.36898,
+   "dec": 2.68449,
+   "jan": 3.0,
+   "hold": false,
+   "volume": 196.1,
+   "unit_value": 4902.4,
+   "plan_dec": 294259,
+   "plan_jan": 527846
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Mall of India",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.4600760456273764,
+    "2026-10": 0.49169435215946844,
+    "2026-11": 0.35036496350364965
+   },
+   "base": 0.43556,
+   "dec": 0.46778,
+   "jan": 0.5,
+   "hold": false,
+   "volume": 290.1,
+   "unit_value": 9055.1,
+   "plan_dec": 82111,
+   "plan_jan": 147292
+  },
+  {
+   "cohort": "Conversion",
+   "store": "DLF Midtown",
+   "format": "Mall",
+   "source": "Lever 2 text",
+   "months": {
+    "2026-09": 0.5540540540540541,
+    "2026-10": 0.3835616438356164,
+    "2026-11": 0.5897435897435898
+   },
+   "base": 0.51111,
+   "dec": 0.4,
+   "jan": 0.4,
+   "hold": true,
+   "volume": 80.3,
+   "unit_value": 9645.9,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Andheri",
+   "format": "High street",
+   "source": "Lever 2 text",
+   "months": {
+    "2026-09": 0.746268656716418,
+    "2026-10": 0.6296296296296297,
+    "2026-11": 0.7023809523809523
+   },
+   "base": 0.68966,
+   "dec": 0.65,
+   "jan": 0.65,
+   "hold": true,
+   "volume": 82.4,
+   "unit_value": 12822.5,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Whitefield",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.3514644351464435,
+    "2026-10": 0.30103806228373703,
+    "2026-11": 0.31351351351351353
+   },
+   "base": 0.32118,
+   "dec": 0.33559,
+   "jan": 0.35,
+   "hold": false,
+   "volume": 244.0,
+   "unit_value": 12147.0,
+   "plan_dec": 41439,
+   "plan_jan": 74333
+  },
+  {
+   "cohort": "Conversion",
+   "store": "LakeShore",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.18587360594795538,
+    "2026-10": 0.1977077363896848,
+    "2026-11": 0.134375
+   },
+   "base": 0.17271,
+   "dec": 0.23635,
+   "jan": 0.3,
+   "hold": false,
+   "volume": 330.2,
+   "unit_value": 9850.1,
+   "plan_dec": 200828,
+   "plan_jan": 360248
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Gurugram",
+   "format": "High street",
+   "source": "Lever 3 text",
+   "months": {
+    "2026-09": 0.640625,
+    "2026-10": 0.5535714285714286,
+    "2026-11": 0.6363636363636364
+   },
+   "base": 0.61062,
+   "dec": 0.6,
+   "jan": 0.6,
+   "hold": true,
+   "volume": 116.9,
+   "unit_value": 11686.8,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Vegas Dwarka",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.35185185185185186,
+    "2026-10": 0.3023255813953488,
+    "2026-11": 0.19021739130434784
+   },
+   "base": 0.27799,
+   "dec": 0.314,
+   "jan": 0.35,
+   "hold": false,
+   "volume": 180.3,
+   "unit_value": 7151.4,
+   "plan_dec": 45019,
+   "plan_jan": 80756
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Ambience VK",
+   "format": "Mall",
+   "source": "Lever 2 text",
+   "months": {
+    "2026-09": 0.30313588850174217,
+    "2026-10": 0.2912371134020619,
+    "2026-11": 0.34375
+   },
+   "base": 0.31256,
+   "dec": 0.3,
+   "jan": 0.3,
+   "hold": true,
+   "volume": 359.5,
+   "unit_value": 11936.1,
+   "plan_dec": 0,
+   "plan_jan": 0
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Select City",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.33613445378151263,
+    "2026-10": 0.299625468164794,
+    "2026-11": 0.3648068669527897
+   },
+   "base": 0.33198,
+   "dec": 0.34099,
+   "jan": 0.35,
+   "hold": false,
+   "volume": 258.7,
+   "unit_value": 9453.7,
+   "plan_dec": 21373,
+   "plan_jan": 38340
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Palassio",
+   "format": "Mall",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.3076923076923077,
+    "2026-10": 0.3252032520325203,
+    "2026-11": 0.2434017595307918
+   },
+   "base": 0.28479,
+   "dec": 0.39239,
+   "jan": 0.5,
+   "hold": false,
+   "volume": 271.2,
+   "unit_value": 11227.4,
+   "plan_dec": 317793,
+   "plan_jan": 570061
+  },
+  {
+   "cohort": "Conversion",
+   "store": "Jaipur",
+   "format": "High street",
+   "source": "TGT",
+   "months": {
+    "2026-09": 0.41739130434782606,
+    "2026-10": 0.44285714285714284,
+    "2026-11": 0.424
+   },
+   "base": 0.42895,
+   "dec": 0.46447,
+   "jan": 0.5,
+   "hold": false,
+   "volume": 132.9,
+   "unit_value": 15354.8,
+   "plan_dec": 70318,
+   "plan_jan": 126138
+  }
+ ]
+}

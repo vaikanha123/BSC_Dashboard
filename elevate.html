@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Elevate Live Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --ink:#15181d; --panel:#1c2027; --panel2:#22262e; --line:#2c313a; --line2:#383e49;
+    --brass:#c9a15b; --text:#e9e6df; --text-dim:#9a9da5; --text-mute:#6d7280;
+    --good:#5ea982; --bad:#c96b5e; --warn:#d1a54f;
+    --nps:#5b8fd6; --ltr:#e07b4f; --upt:#4fb38a; --conv:#8b9fd6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0e1013;}
+  body{padding:24px 16px;display:flex;justify-content:center;}
+  .wrap{width:100%;max-width:1180px;}
+  .dash{font-family:'Inter',-apple-system,sans-serif;background:var(--ink);color:var(--text);border-radius:14px;
+    border:1px solid var(--line);font-variant-numeric:tabular-nums;padding:24px;}
+  .head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px;}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);}
+  h1{font-size:22px;margin:4px 0 2px;font-weight:600;}
+  .sub{font-size:12.5px;color:var(--text-dim);}
+  .links a{color:var(--brass);font-size:12.5px;text-decoration:none;margin-left:14px;}
+  .links a:hover{text-decoration:underline;}
+  .banner{background:rgba(209,165,79,.12);border:1px solid rgba(209,165,79,.45);color:var(--text);
+    border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px;}
+  .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px;}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;}
+  .tile .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+  .tile .v{font-size:26px;font-weight:600;margin-top:6px;white-space:nowrap;}
+  .tile .n{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .tile.hero{grid-column:span 2;border-color:rgba(201,161,91,.55);background:linear-gradient(180deg,rgba(201,161,91,.10),var(--panel));}
+  .tile.hero .v{font-size:32px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:16px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;margin-bottom:16px;}
+  .grid .card{margin-bottom:0;}
+  .card h2{font-size:13px;font-weight:600;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;}
+  .card h2 span{font-size:11.5px;font-weight:400;color:var(--text-mute);}
+  .card .body{padding:12px 14px;}
+  .explain{font-size:12px;color:var(--text-dim);padding:10px 14px 0;line-height:1.45;}
+  .scroll{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{font-weight:500;color:var(--text-mute);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px;}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
+  th:first-child,td:first-child{text-align:left;}
+  tr:last-child td{border-bottom:none;}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+  .on{background:rgba(94,169,130,.18);color:var(--good);}
+  .imp{background:rgba(209,165,79,.18);color:var(--warn);}
+  .below{background:rgba(201,107,94,.2);color:var(--bad);}
+  .none{background:var(--panel2);color:var(--text-mute);}
+  .barrow{display:grid;grid-template-columns:110px 1fr 96px;gap:10px;align-items:center;margin:9px 0;font-size:12.5px;}
+  .track{position:relative;height:14px;background:var(--panel2);border-radius:7px;overflow:hidden;}
+  .fill{position:absolute;top:0;bottom:0;left:0;border-radius:7px;}
+  .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.8;}
+  .neg{color:var(--bad);} .pos{color:var(--good);} .dim{color:var(--text-mute);}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 0;}
+  .tabs button{background:var(--panel2);border:1px solid var(--line2);color:var(--text-dim);border-radius:999px;
+    padding:6px 12px;font-family:inherit;font-size:12.5px;cursor:pointer;}
+  .tabs button.act{color:var(--ink);background:var(--brass);border-color:var(--brass);font-weight:600;}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;}
+  ul.flags{margin:0;padding:0 14px 6px 32px;font-size:12.5px;line-height:1.7;}
+  .foot{font-size:11.5px;color:var(--text-mute);line-height:1.55;margin-top:8px;}
+  svg.spark{vertical-align:middle;}
+  @media (max-width:900px){
+    .tiles{grid-template-columns:repeat(2,1fr);} .tile.hero{grid-column:span 2;}
+    .grid{grid-template-columns:1fr;} .dash{padding:16px;} body{padding:12px 8px;}
+    .barrow{grid-template-columns:90px 1fr 84px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="dash" id="app"></div></div>
+<script>
+const ELEVATE_DATA = {"asof":"2026-11-30","month":"2026-11","days_elapsed":30,"days_in_month":30,"generated":"2026-12-01 10:50","live":false,"window":["2026-12-01","2027-01-31"],"nps_stamp":"Last refreshed: 2026-11-26 10:14:15 (data for 2026-11-25)","targets":[{"cohort":"NPS","store":"Mall of India","format":"Mall","source":"TGT","months":{"2026-09":30.0,"2026-10":54.0,"2026-11":14.0},"base":32.66667,"dec":51.33333,"jan":70,"hold":false,"volume":null,"unit_value":null,"plan_dec":0,"plan_jan":0},{"cohort":"NPS","store":"DLF Midtown","format":"Mall","source":"Lever 3 text","months":{"2026-09":-33.0,"2026-10":43.0,"2026-11":50.0},"base":20.0,"dec":35.0,"jan":50,"hold":false,"volume":null,"unit_value":null,"plan_dec":0,"plan_jan":0},{"cohort":"NPS","store":"Gurugram","format":"High street","source":"TGT","months":{"2026-09":67.0,"2026-10":50.0,"2026-11":-60.0},"base":19.0,"dec":44.5,"jan":70,"hold":false,"volume":null,"unit_value":null,"plan_dec":0,"plan_jan":0},{"cohort":"NPS","store":"Ambience VK","format":"Mall","source":"Lever 2 text","months":{"2026-09":67.0,"2026-10":45.0,"2026-11":70.0},"base":60.66667,"dec":50,"jan":50,"hold":true,"volume":null,"unit_value":null,"plan_dec":0,"plan_jan":0},{"cohort":"NPS","store":"Palassio","format":"Mall","source":"TGT","months":{"2026-09":100.0,"2026-10":40.0,"2026-11":78.0},"base":72.66667,"dec":50,"jan":50,"hold":true,"volume":null,"unit_value":null,"plan_dec":0,"plan_jan":0},{"cohort":"LTR","store":"Andheri","format":"High street","source":"TGT","months":{"2026-09":0.0278430057027843,"2026-10":0.033641160949868076,"2026-11":0.028069562613837667},"base":0.02985,"dec":0.03643,"jan":0.043,"hold":false,"volume":3151.1,"unit_value":14602.9,"plan_dec":293443,"plan_jan":526383},{"cohort":"LTR","store":"Whitefield","format":"Mall","source":"TGT","months":{"2026-09":0.04108885464817668,"2026-10":0.0413589364844904,"2026-11":0.03704510786663761},"base":0.03983,"dec":0.04242,"jan":0.045,"hold":false,"volume":2184.9,"unit_value":17100.8,"plan_dec":93671,"plan_jan":168028},{"cohort":"LTR","store":"Gurugram","format":"High street","source":"TGT","months":{"2026-09":0.02333931777378815,"2026-10":0.018474726574046703,"2026-11":0.01841962957955928},"base":0.02008,"dec":0.02054,"jan":0.021,"hold":false,"volume":6900.7,"unit_value":15283.6,"plan_dec":47167,"plan_jan":84609},{"cohort":"LTR","store":"Vegas Dwarka","format":"Mall","source":"TGT","months":{"2026-09":0.05032822757111598,"2026-10":0.05458290422245108,"2026-11":0.04173246108729979},"base":0.04888,"dec":0.06194,"jan":0.075,"hold":false,"volume":1063.4,"unit_value":7754.0,"plan_dec":104450,"plan_jan":187364},{"cohort":"LTR","store":"Select City","format":"Mall","source":"TGT","months":{"2026-09":0.03606048856145793,"2026-10":0.03535163595336593,"2026-11":0.03496503496503496},"base":0.03546,"dec":0.03773,"jan":0.04,"hold":false,"volume":2839.4,"unit_value":13347.5,"plan_dec":83467,"plan_jan":149724},{"cohort":"LTR","store":"Jaipur","format":"High street","source":"TGT","months":{"2026-09":0.016428571428571428,"2026-10":0.024587284861257466,"2026-11":0.025782055689240288},"base":0.02227,"dec":0.02613,"jan":0.03,"hold":false,"volume":2970.2,"unit_value":17032.6,"plan_dec":189761,"plan_jan":340396},{"cohort":"LTR","store":"DLF Midtown","format":"Mall","source":"Repeat calling, no number","months":{"2026-09":0.0933852140077821,"2026-10":0.09731543624161074,"2026-11":0.13095799905615854},"base":0.10722,"dec":0.10722,"jan":0.10722,"hold":true,"volume":379.1,"unit_value":9655.5,"plan_dec":0,"plan_jan":0},{"cohort":"UPT","store":"Mall of India","format":"Mall","source":"TGT","months":{"2026-09":2.2384937238493725,"2026-10":2.159851301115242,"2026-11":2.0878048780487806},"base":2.1655,"dec":2.33275,"jan":2.5,"hold":false,"volume":248.2,"unit_value":4900.1,"plan_dec":197293,"plan_jan":353906},{"cohort":"UPT","store":"DLF Midtown","format":"Mall","source":"Lever 2 text","months":{"2026-09":2.212121212121212,"2026-10":2.2758620689655173,"2026-11":2.0344827586206895},"base":2.1564,"dec":2.3282,"jan":2.5,"hold":false,"volume":74.8,"unit_value":4475.2,"plan_dec":55780,"plan_jan":100059},{"cohort":"UPT","store":"Andheri","format":"High street","source":"TGT","months":{"2026-09":2.918918918918919,"2026-10":2.8323353293413174,"2026-11":3.22972972972973},"base":2.98704,"dec":2.99352,"jan":3.0,"hold":false,"volume":161.9,"unit_value":4607.6,"plan_dec":4689,"plan_jan":8411},{"cohort":"UPT","store":"LakeShore","format":"Mall","source":"Lever 3 text","months":{"2026-09":2.6,"2026-10":2.015873015873016,"2026-11":2.6444444444444444},"base":2.36877,"dec":2.43439,"jan":2.5,"hold":false,"volume":104.9,"unit_value":4419.6,"plan_dec":29521,"plan_jan":52955},{"cohort":"UPT","store":"Vegas Dwarka","format":"Mall","source":"Lever 1 text","months":{"2026-09":1.9639639639639639,"2026-10":1.7226890756302522,"2026-11":1.76},"base":1.81967,"dec":1.90984,"jan":2.0,"hold":false,"volume":105.5,"unit_value":4076.9,"plan_dec":37622,"plan_jan":67487},{"cohort":"UPT","store":"Ambience VK","format":"Mall","source":"TGT","months":{"2026-09":2.786096256684492,"2026-10":2.444976076555024,"2026-11":2.3619909502262444},"base":2.51864,"dec":2.63432,"jan":2.75,"hold":false,"volume":217.0,"unit_value":5197.9,"plan_dec":126568,"plan_jan":227039},{"cohort":"UPT","store":"Select City","format":"Mall","source":"TGT","months":{"2026-09":2.389473684210526,"2026-10":2.523316062176166,"2026-11":2.1797752808988764},"base":2.36898,"dec":2.68449,"jan":3.0,"hold":false,"volume":196.1,"unit_value":4902.4,"plan_dec":294259,"plan_jan":527846},{"cohort":"Conversion","store":"Mall of India","format":"Mall","source":"TGT","months":{"2026-09":0.4600760456273764,"2026-10":0.49169435215946844,"2026-11":0.35036496350364965},"base":0.43556,"dec":0.46778,"jan":0.5,"hold":false,"volume":290.1,"unit_value":9055.1,"plan_dec":82111,"plan_jan":147292},{"cohort":"Conversion","store":"DLF Midtown","format":"Mall","source":"Lever 2 text","months":{"2026-09":0.5540540540540541,"2026-10":0.3835616438356164,"2026-11":0.5897435897435898},"base":0.51111,"dec":0.4,"jan":0.4,"hold":true,"volume":80.3,"unit_value":9645.9,"plan_dec":0,"plan_jan":0},{"cohort":"Conversion","store":"Andheri","format":"High street","source":"Lever 2 text","months":{"2026-09":0.746268656716418,"2026-10":0.6296296296296297,"2026-11":0.7023809523809523},"base":0.68966,"dec":0.65,"jan":0.65,"hold":true,"volume":82.4,"unit_value":12822.5,"plan_dec":0,"plan_jan":0},{"cohort":"Conversion","store":"Whitefield","format":"Mall","source":"TGT","months":{"2026-09":0.3514644351464435,"2026-10":0.30103806228373703,"2026-11":0.31351351351351353},"base":0.32118,"dec":0.33559,"jan":0.35,"hold":false,"volume":244.0,"unit_value":12147.0,"plan_dec":41439,"plan_jan":74333},{"cohort":"Conversion","store":"LakeShore","format":"Mall","source":"TGT","months":{"2026-09":0.18587360594795538,"2026-10":0.1977077363896848,"2026-11":0.134375},"base":0.17271,"dec":0.23635,"jan":0.3,"hold":false,"volume":330.2,"unit_value":9850.1,"plan_dec":200828,"plan_jan":360248},{"cohort":"Conversion","store":"Gurugram","format":"High street","source":"Lever 3 text","months":{"2026-09":0.640625,"2026-10":0.5535714285714286,"2026-11":0.6363636363636364},"base":0.61062,"dec":0.6,"jan":0.6,"hold":true,"volume":116.9,"unit_value":11686.8,"plan_dec":0,"plan_jan":0},{"cohort":"Conversion","store":"Vegas Dwarka","format":"Mall","source":"TGT","months":{"2026-09":0.35185185185185186,"2026-10":0.3023255813953488,"2026-11":0.19021739130434784},"base":0.27799,"dec":0.314,"jan":0.35,"hold":false,"volume":180.3,"unit_value":7151.4,"plan_dec":45019,"plan_jan":80756},{"cohort":"Conversion","store":"Ambience VK","format":"Mall","source":"Lever 2 text","months":{"2026-09":0.30313588850174217,"2026-10":0.2912371134020619,"2026-11":0.34375},"base":0.31256,"dec":0.3,"jan":0.3,"hold":true,"volume":359.5,"unit_value":11936.1,"plan_dec":0,"plan_jan":0},{"cohort":"Conversion","store":"Select City","format":"Mall","source":"TGT","months":{"2026-09":0.33613445378151263,"2026-10":0.299625468164794,"2026-11":0.3648068669527897},"base":0.33198,"dec":0.34099,"jan":0.35,"hold":false,"volume":258.7,"unit_value":9453.7,"plan_dec":21373,"plan_jan":38340},{"cohort":"Conversion","store":"Palassio","format":"Mall","source":"TGT","months":{"2026-09":0.3076923076923077,"2026-10":0.3252032520325203,"2026-11":0.2434017595307918},"base":0.28479,"dec":0.39239,"jan":0.5,"hold":false,"volume":271.2,"unit_value":11227.4,"plan_dec":317793,"plan_jan":570061},{"cohort":"Conversion","store":"Jaipur","format":"High street","source":"TGT","months":{"2026-09":0.41739130434782606,"2026-10":0.44285714285714284,"2026-11":0.424},"base":0.42895,"dec":0.46447,"jan":0.5,"hold":false,"volume":132.9,"unit_value":15354.8,"plan_dec":70318,"plan_jan":126138}],"today":[{"store":"Mall of India","cohort":"NPS","value":14.28571,"earned":0,"based":"7 replies: 3 promoters, 2 detractors"},{"store":"DLF Midtown","cohort":"NPS","value":50.0,"earned":0,"based":"4 replies: 3 promoters, 1 detractors"},{"store":"Gurugram","cohort":"NPS","value":-60.0,"earned":0,"based":"5 replies: 1 promoters, 4 detractors"},{"store":"Ambience VK","cohort":"NPS","value":70.0,"earned":0,"based":"10 replies: 8 promoters, 1 detractors"},{"store":"Palassio","cohort":"NPS","value":77.77778,"earned":0,"based":"9 replies: 8 promoters, 1 detractors"},{"store":"Andheri","cohort":"LTR","value":0.02789,"earned":-88020,"based":"86 repeat customers (x1.00 to month end) / base 3083"},{"store":"Whitefield","cohort":"LTR","value":0.03966,"earned":-6155,"based":"84 repeat customers (x1.00 to month end) / base 2118"},{"store":"Gurugram","cohort":"LTR","value":0.02094,"earned":90078,"based":"143 repeat customers (x1.00 to month end) / base 6828"},{"store":"Vegas Dwarka","cohort":"LTR","value":0.04203,"earned":-54311,"based":"43 repeat customers (x1.00 to month end) / base 1023"},{"store":"Select City","cohort":"LTR","value":0.03724,"earned":65070,"based":"102 repeat customers (x1.00 to month end) / base 2739"},{"store":"Jaipur","cohort":"LTR","value":0.02613,"earned":191047,"based":"76 repeat customers (x1.00 to month end) / base 2909"},{"store":"DLF Midtown","cohort":"LTR","value":0.13804,"earned":0,"based":"45 repeat customers (x1.00 to month end) / base 326"},{"store":"Mall of India","cohort":"UPT","value":2.06198,"earned":-122752,"based":"242 bills"},{"store":"DLF Midtown","cohort":"UPT","value":2.16505,"earned":3987,"based":"103 bills"},{"store":"Andheri","cohort":"UPT","value":3.12291,"earned":112056,"based":"179 bills"},{"store":"LakeShore","cohort":"UPT","value":2.69159,"earned":152660,"based":"107 bills"},{"store":"Vegas Dwarka","cohort":"UPT","value":1.89011,"earned":26133,"based":"91 bills"},{"store":"Ambience VK","cohort":"UPT","value":2.42642,"earned":-127035,"based":"265 bills"},{"store":"Select City","cohort":"UPT","value":2.18009,"earned":-195384,"based":"211 bills"},{"store":"Mall of India","cohort":"Conversion","value":0.34012,"earned":-297303,"based":"117 new sales / 344 new walk-ins"},{"store":"DLF Midtown","cohort":"Conversion","value":0.56842,"earned":0,"based":"54 new sales / 95 new walk-ins"},{"store":"Andheri","cohort":"Conversion","value":0.74038,"earned":0,"based":"77 new sales / 104 new walk-ins"},{"store":"Whitefield","cohort":"Conversion","value":0.292,"earned":-88612,"based":"73 new sales / 250 new walk-ins"},{"store":"LakeShore","cohort":"Conversion","value":0.12879,"earned":-171324,"based":"51 new sales / 396 new walk-ins"},{"store":"Gurugram","cohort":"Conversion","value":0.65487,"earned":0,"based":"74 new sales / 113 new walk-ins"},{"store":"Vegas Dwarka","cohort":"Conversion","value":0.1982,"earned":-126678,"based":"44 new sales / 222 new walk-ins"},{"store":"Ambience VK","cohort":"Conversion","value":0.35593,"earned":0,"based":"147 new sales / 413 new walk-ins"},{"store":"Select City","cohort":"Conversion","value":0.34266,"earned":28869,"based":"98 new sales / 286 new walk-ins"},{"store":"Palassio","cohort":"Conversion","value":0.24297,"earned":-183600,"based":"95 new sales / 391 new walk-ins"},{"store":"Jaipur","cohort":"Conversion","value":0.46043,"earned":67192,"based":"64 new sales / 139 new walk-ins"}],"history":{},"sales":[{"store":"Ambience VK","revenue":3494299,"target_to_date":3200000,"target_month":3200000},{"store":"Andheri","revenue":2281681,"target_to_date":3499993,"target_month":3499993},{"store":"DLF Midtown","revenue":1032837,"target_to_date":1500000,"target_month":1500000},{"store":"Gurugram","revenue":3160028,"target_to_date":5200000,"target_month":5200000},{"store":"Jaipur","revenue":2200111,"target_to_date":2799990,"target_month":2799990},{"store":"Khan Market","revenue":3505375,"target_to_date":4400002,"target_month":4400002},{"store":"LakeShore","revenue":1202801,"target_to_date":1500000,"target_month":1500000},{"store":"Mall of India","revenue":2638138,"target_to_date":3600000,"target_month":3600000},{"store":"Palassio","revenue":2481476,"target_to_date":2500000,"target_month":2500000},{"store":"Select City","revenue":2116228,"target_to_date":2800000,"target_month":2800000},{"store":"Vegas Dwarka","revenue":745124,"target_to_date":2200000,"target_month":2200000},{"store":"Whitefield","revenue":2292431,"target_to_date":2500000,"target_month":2500000}],"effort":null,"links":{"tracker":"https://docs.google.com/spreadsheets/d/1KxZMyiY1tvUQ35CTLI2hibCK4D6F1t0zZKChQhc3eg4/edit","plan":"https://claude.ai/artifact/7rZ1zNPj3sQkCpN4uWmzjq"}};
+</script>
+<script>
+(function(){
+const D = ELEVATE_DATA, app = document.getElementById('app');
+if (!D || !D.targets) { app.innerHTML = '<p>No data yet.</p>'; return; }
+const COH = ['NPS','LTR','UPT','Conversion'], CCOL = {NPS:'var(--nps)',LTR:'var(--ltr)',UPT:'var(--upt)',Conversion:'var(--conv)'};
+const L = v => (v < 0 ? '-' : '') + '₹' + (Math.abs(v)/1e5).toFixed(1) + 'L';
+const fmt = (c, v) => v == null ? '—' : c === 'NPS' ? Math.round(v) : c === 'UPT' ? v.toFixed(2) : c === 'LTR' ? (v*100).toFixed(2)+'%' : (v*100).toFixed(1)+'%';
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const key = (s, c) => s + '|' + c;
+const T = {}; D.targets.forEach(t => T[key(t.store, t.cohort)] = t);
+const today = {}; D.today.forEach(m => today[key(m.store, m.cohort)] = m);
+const jan = D.month >= '2027-01';
+const frac = D.days_elapsed / D.days_in_month;
+// earned: this month's MTD plus, in January, December's last snapshot
+const dates = Object.keys(D.history || {}).sort();
+const decLast = dates.filter(d => d < '2027-01-01').pop();
+const decEarned = {}; if (jan && decLast) D.history[decLast].forEach(m => decEarned[key(m.store, m.cohort)] = m.earned);
+const rowsAll = D.targets.map(t => {
+  const m = today[key(t.store, t.cohort)] || {};
+  const tgt = jan ? t.jan : t.dec;
+  const exp = jan ? t.plan_dec + t.plan_jan * frac : t.plan_dec * frac;
+  const earned = (m.earned || 0) + (decEarned[key(t.store, t.cohort)] || 0);
+  let st = 'none', lab = 'No data';
+  if (m.value != null) {
+    if (m.value >= tgt) { st = 'on'; lab = 'On track'; }
+    else if (t.hold) { st = 'below'; lab = 'Slipping below target'; }
+    else if (m.value > t.base) { st = 'imp'; lab = 'Improving'; }
+    else { st = 'below'; lab = 'Below start'; }
+  }
+  const trend = dates.map(d => { const x = (D.history[d] || []).find(r => r.store === t.store && r.cohort === t.cohort); return x ? x.value : null; });
+  return Object.assign({}, t, {now: m.value, based: m.based, tgt, exp, earned, st, lab, trend});
+});
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const money = rowsAll.filter(r => r.cohort !== 'NPS');
+const E = sum(money, r => r.earned), X = sum(money, r => r.exp);
+const planDec = sum(D.targets, t => t.plan_dec), planJan = sum(D.targets, t => t.plan_jan);
+const cnt = s => rowsAll.filter(r => r.st === s).length;
+const eff = D.effort;
+let calls = 0, listed = 0, overdue = 0;
+if (eff) Object.values(eff).forEach(e => { calls += e.called || 0; listed += e.bills_listed || 0; overdue += e.rca_overdue || 0; });
+
+function spark(vals, tgt, col){
+  const v = vals.map((x, i) => [i, x]).filter(p => p[1] != null);
+  if (v.length < 2) return '<span class="dim">—</span>';
+  const all = v.map(p => p[1]).concat([tgt]), lo = Math.min(...all), hi = Math.max(...all), w = 90, h = 22;
+  const X_ = i => 2 + i / (vals.length - 1) * (w - 4), Y_ = y => hi === lo ? h/2 : h - 3 - (y - lo) / (hi - lo) * (h - 6);
+  const d = v.map((p, k) => (k ? 'L' : 'M') + X_(p[0]).toFixed(1) + ' ' + Y_(p[1]).toFixed(1)).join(' ');
+  return '<svg class="spark" width="' + w + '" height="' + h + '"><line x1="0" x2="' + w + '" y1="' + Y_(tgt) + '" y2="' + Y_(tgt) + '" stroke="#6d7280" stroke-dasharray="3 3"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2"/></svg>';
+}
+function bar(label, val, max, mark, col, right){
+  const p = Math.max(0, Math.min(1, val / max)) * 100, m = mark == null ? '' : '<div class="mark" style="left:' + Math.min(100, mark / max * 100) + '%"></div>';
+  return '<div class="barrow"><div>' + label + '</div><div class="track"><div class="fill" style="width:' + p + '%;background:' + col + '"></div>' + m + '</div><div style="text-align:right">' + right + '</div></div>';
+}
+
+let h = '';
+h += '<div class="head"><div><div class="eyebrow">Project Elevate · COE · Dec 1 to Jan 31</div><h1>Live tracker</h1>'
+  + '<div class="sub">Month to date as of <b>' + esc(D.asof) + '</b> (day ' + D.days_elapsed + ' of ' + D.days_in_month + ') · refreshed daily around noon · generated ' + esc(D.generated) + '</div></div>'
+  + '<div class="links"><a href="' + D.links.plan + '" target="_blank" rel="noopener">Plan</a><a href="' + D.links.tracker + '" target="_blank" rel="noopener">Tracker sheet</a></div></div>';
+if (!D.live) h += '<div class="banner"><b>Preview.</b> Tracking starts with December sales. The figures below are ' + esc(D.asof.slice(0,7)) + ' month-to-date, shown only so the page can be checked; they are not saved.</div>';
+h += '<div class="tiles">'
+  + '<div class="tile hero"><div class="k">Revenue earned so far</div><div class="v ' + (E >= X ? 'pos' : E < 0 ? 'neg' : '') + '">' + L(E) + '</div><div class="n">vs ' + L(X) + ' expected by today · plan ' + L(planDec + planJan) + ' over 60 days</div></div>'
+  + '<div class="tile"><div class="k">December plan</div><div class="v">' + L(planDec) + '</div><div class="n">January plan ' + L(planJan) + '</div></div>'
+  + '<div class="tile"><div class="k">On track</div><div class="v pos">' + cnt('on') + '<span class="dim" style="font-size:16px"> / ' + rowsAll.length + '</span></div><div class="n">store targets</div></div>'
+  + '<div class="tile"><div class="k">Below start</div><div class="v ' + (cnt('below') ? 'neg' : '') + '">' + cnt('below') + '</div><div class="n">' + cnt('imp') + ' improving</div></div>'
+  + '<div class="tile"><div class="k">Customers called</div><div class="v">' + (eff ? (listed ? Math.round(calls / listed * 100) + '%' : '—') : '—') + '</div><div class="n">' + (eff ? calls + ' of ' + listed + ' NPS-store bills · ' + overdue + ' RCAs overdue' : 'from the tracker sheet') + '</div></div>'
+  + '</div>';
+
+// revenue by lever
+h += '<div class="grid"><div class="card"><h2>Revenue earned by lever<span>month to date' + (jan ? ' + December' : '') + ' vs expected by today</span></h2>'
+  + '<div class="explain">Earned = how far each store has moved the metric above its Sep–Nov level, times its own bills, walk-ins or customers, times its own ticket value. The white tick is what the plan expects by today.</div><div class="body">';
+const levMax = Math.max(1, ...['LTR','UPT','Conversion'].map(c => Math.max(sum(money.filter(r => r.cohort === c), r => r.earned), sum(money.filter(r => r.cohort === c), r => r.exp)))) * 1.1;
+['LTR','UPT','Conversion'].forEach(c => { const rs = money.filter(r => r.cohort === c), e = sum(rs, r => r.earned), x = sum(rs, r => r.exp);
+  h += bar('<span class="dot" style="background:' + CCOL[c] + '"></span>' + c, Math.max(e, 0), levMax, x, CCOL[c], '<b class="' + (e < 0 ? 'neg' : '') + '">' + L(e) + '</b> <span class="dim">/ ' + L(x) + '</span>'); });
+h += '<div class="foot">NPS earns no revenue directly; it protects the LTR gain. A store on "hold" (already above its target) adds nothing here.</div></div></div>';
+
+// revenue by store
+const stores = [...new Set(money.map(r => r.store))].map(s => ({s, e: sum(money.filter(r => r.store === s), r => r.earned), x: sum(money.filter(r => r.store === s), r => r.exp)})).sort((a, b) => b.x - a.x);
+const sMax = Math.max(1, ...stores.map(o => Math.max(o.e, o.x))) * 1.1;
+h += '<div class="card"><h2>Revenue earned by store<span>vs expected by today (tick)</span></h2><div class="body">';
+stores.forEach(o => h += bar(esc(o.s), Math.max(o.e, 0), sMax, o.x, o.e >= o.x ? 'var(--good)' : o.e > 0 ? 'var(--warn)' : 'var(--bad)', '<b class="' + (o.e < 0 ? 'neg' : '') + '">' + L(o.e) + '</b> <span class="dim">/ ' + L(o.x) + '</span>'));
+h += '</div></div></div>';
+
+// store sales vs target
+h += '<div class="card"><h2>Store sales vs target<span>' + esc(D.month) + ' month to date</span></h2>';
+const sl = D.sales.filter(s => s.target_to_date);
+if (!sl.length) h += '<div class="explain">This month’s store targets are not loaded into the dashboards yet (data/briefing_targets.json). Sales so far: ' + D.sales.map(s => esc(s.store) + ' ' + L(s.revenue)).join(' · ') + '.</div><div class="body"></div>';
+else { h += '<div class="body">'; const mx = Math.max(...sl.map(s => s.revenue / s.target_to_date), 1.05);
+  sl.sort((a, b) => b.revenue / b.target_to_date - a.revenue / a.target_to_date).forEach(s => { const r = s.revenue / s.target_to_date;
+    h += bar(esc(s.store), r, mx, 1, r >= 1 ? 'var(--good)' : r >= .9 ? 'var(--warn)' : 'var(--bad)', '<b>' + Math.round(r * 100) + '%</b> <span class="dim">' + L(s.revenue) + '</span>'); });
+  h += '<div class="foot">Bar = sales to date ÷ target to date; the tick is 100%. Targets are the month’s day-wise store targets used by the store briefing.</div></div>'; }
+h += '</div>';
+
+// cohort scoreboard
+h += '<div class="card"><h2>Cohort scoreboard<span>targets from the Elevate Action plan · ' + (jan ? 'January target now' : 'December step now') + '</span></h2><div class="tabs" id="tabs"></div><div class="scroll" id="board"></div></div>';
+
+// effort
+h += '<div class="card"><h2>Effort this month<span>from the tracker sheet’s log tabs</span></h2>';
+if (!eff) h += '<div class="explain">No log data yet. This fills in once Rashmita, Uzma and Martin start logging in the tracker sheet.</div><div class="body"></div>';
+else { h += '<div class="scroll"><table><tr><th>Store</th><th>Bills to call</th><th>Called</th><th>Connected</th><th>Detractors</th><th>RCA in 48h</th><th>RCA overdue</th><th>Store called first</th><th>Audits</th><th>Avg audit</th><th>Sessions held</th></tr>';
+  Object.keys(eff).sort().forEach(s => { const e = eff[s]; const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+    h += '<tr><td>' + esc(s) + '</td><td>' + (e.bills_listed || 0) + '</td><td>' + pct(e.called || 0, e.bills_listed) + '</td><td>' + pct(e.connected || 0, e.called) + '</td><td>' + (e.detractors || 0) + '</td><td>' + pct(e.rca_48h || 0, e.detractors) + '</td><td class="' + ((e.rca_overdue || 0) ? 'neg' : '') + '">' + (e.rca_overdue || 0) + '</td><td>' + pct(e.store_called || 0, e.detractors) + '</td><td>' + (e.audits || 0) + '</td><td>' + (e.audits ? Math.round(e.audit_sum / e.audits * 100) + '%' : '—') + '</td><td>' + (e.sessions_held || 0) + ' / ' + (e.sessions_planned || 0) + '</td></tr>'; });
+  h += '</table></div>'; }
+h += '</div>';
+
+// red flags
+const flags = rowsAll.filter(r => r.st === 'below').map(r => '<li><b>' + esc(r.store) + '</b> · ' + r.cohort + ': ' + fmt(r.cohort, r.now) + ' vs target ' + fmt(r.cohort, r.tgt) + ' (started at ' + fmt(r.cohort, r.base) + ')' + (r.hold ? ' — was above target, now slipping' : '') + '</li>');
+if (eff) Object.keys(eff).forEach(s => { if (eff[s].rca_overdue) flags.push('<li><b>' + esc(s) + '</b> · ' + eff[s].rca_overdue + ' detractor RCA(s) open more than 2 days</li>'); });
+h += '<div class="card"><h2>Red flags<span>' + flags.length + '</span></h2>' + (flags.length ? '<ul class="flags">' + flags.join('') + '</ul>' : '<div class="explain" style="padding-bottom:12px">None today.</div>') + '</div>';
+
+h += '<div class="foot">Sources: Shopify sales export (UPT, conversion, repeat customers, store sales), HO’s footfall sheet (new walk-ins), WhatsApp NPS survey (' + esc(D.nps_stamp || '') + '), Store Pulse LTR base, Project Elevate Tracker sheet (effort). LTR is projected to month end. Early in a month the month-to-date figures move a lot, so read the first week with care.</div>';
+app.innerHTML = h;
+
+// tabs
+let cur = 'NPS';
+function board(){
+  document.getElementById('tabs').innerHTML = COH.map(c => '<button class="' + (c === cur ? 'act' : '') + '" data-c="' + c + '"><span class="dot" style="background:' + CCOL[c] + '"></span>' + c + ' · ' + rowsAll.filter(r => r.cohort === c).length + '</button>').join('');
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { cur = b.dataset.c; board(); });
+  const rs = rowsAll.filter(r => r.cohort === cur);
+  let t = '<table><tr><th>Store</th><th>Sep–Nov</th><th>Now (MTD)</th><th>Target now</th><th>Jan target</th><th>Status</th><th>Trend</th>' + (cur !== 'NPS' ? '<th>Earned</th>' : '') + '</tr>';
+  rs.forEach(r => { t += '<tr title="' + esc(r.based || '') + '"><td>' + esc(r.store) + (r.hold ? ' <span class="dim">(hold)</span>' : '') + '</td><td>' + fmt(cur, r.base) + '</td><td><b>' + fmt(cur, r.now) + '</b></td><td>' + fmt(cur, r.tgt) + '</td><td>' + fmt(cur, r.jan) + '</td><td><span class="chip ' + r.st + '">' + r.lab + '</span></td><td>' + spark(r.trend, r.tgt, CCOL[cur]) + '</td>' + (cur !== 'NPS' ? '<td class="' + (r.earned < 0 ? 'neg' : '') + '">' + L(r.earned) + '</td>' : '') + '</tr>'; });
+  document.getElementById('board').innerHTML = t + '</table>';
+}
+board();
+})();
+</script>
+</body>
+</html>
