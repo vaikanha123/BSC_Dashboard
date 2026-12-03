@@ -338,7 +338,7 @@ def stylist_view(c, a):
     rows = []
     for s in sorted(FULL, key=lambda x: (-len(tg.get(x, {})), x)):
         levers = [l for l in order if l in tg.get(s, {})]
-        lever_txt = ', '.join(l + (' (hold)' if tg[s][l]['hold'] else '') for l in levers) or 'No action'
+        lever_txt = ', '.join(l + (' (already above target)' if tg[s][l]['hold'] else '') for l in levers) or 'No action'
         upt_t = tg[s]['UPT']['dec'] if 'UPT' in tg.get(s, {}) else None
         live = {l for l in levers if not tg[s][l]['hold']}
         cs, bs, ns = cur.get(s, {}), base.get(s, {}), nps.get(s, {})
@@ -387,7 +387,7 @@ def stylist_view(c, a):
              'Do not type in this tab.' % (asof.strftime('%d %b %Y'), asof.day, dim)] + [''] * 15,
             ['Each stylist against their own Sep-Nov monthly average at that store. "Pace" = month-to-date '
              'scaled to the full month, vs that average (+10% = on course for 10% more than usual). Watch only '
-             'flags the levers the store is being trained on (hold levers are not flagged); pace flags start on day 7. '
+             'flags the levers the store is being trained on (levers the store was already above target on are not flagged); pace flags start on day 7. '
              'Product lines only (shipping lines and returns left out), so store bills and UPT can differ a little from Auto history. '
              'Store conversion '
              'needs walk-ins, which are not logged per stylist, so new-customer bills stand in for it. Early in '
@@ -434,6 +434,50 @@ def stylist_rows(c, a):
             r['rank'] = now_r.get(r['store'], {}).get(k)
             r['prev_rank'] = prev_r.get(r['store'], {}).get(k)
     return {'rows': rows, 'asof': last, 'prev_day': max(prev_df['Day_str']) if len(prev_df) else None}
+
+
+def cmd_shots(a):
+    """PNG of each lever's ranked scoreboard (elevate.html?lever=X) for the WhatsApp group posts."""
+    import subprocess
+    import time
+    from build_region_mtd import BROWSERS
+    from PIL import Image
+    browser = next((b for b in BROWSERS if os.path.exists(b)), None)
+    if not browser:
+        raise SystemExit('STOP: no Edge/Chrome found')
+    with open(HTML, encoding='utf-8') as f:
+        data = json.loads(re.search(r'const ELEVATE_DATA = (.*?);\n', f.read(), re.S).group(1))
+    os.makedirs(a.outdir, exist_ok=True)
+    for lever in a.levers:
+        rows = [m for m in data['today'] if m['cohort'] == lever]
+        if not rows:
+            raise SystemExit('STOP: unknown lever %s' % lever)
+        if all(m['value'] is None for m in rows) and not a.force:
+            print('SKIP %s: no values this month' % lever)
+            continue
+        png = os.path.abspath(os.path.join(a.outdir, 'Elevate-%s-%s.png' % (lever, data['asof'])))
+        if os.path.exists(png):
+            os.remove(png)
+        url = 'file:///' + HTML.replace(os.sep, '/') + '?lever=' + lever
+        with tempfile.TemporaryDirectory() as prof:
+            subprocess.run([browser, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2',
+                            '--user-data-dir=' + prof, '--window-size=1100,%d' % (600 + 110 * len(rows)),
+                            '--virtual-time-budget=4000', '--screenshot=' + png, url], capture_output=True, timeout=120)
+            for _ in range(60):
+                if os.path.exists(png) and os.path.getsize(png) > 0:
+                    time.sleep(2)
+                    break
+                time.sleep(1)
+        if not os.path.exists(png):
+            raise SystemExit('STOP: screenshot not written for %s' % lever)
+        im = Image.open(png).convert('RGB')
+        bg, (w, h) = im.getpixel((w0 := 2, im.height - 2)), im.size
+        px = im.load()
+        bottom = h - 1
+        while bottom > 100 and all(px[x, bottom] == bg for x in range(0, w, 7)):
+            bottom -= 1
+        im.crop((0, 0, w, min(h, bottom + 24))).save(png)
+        print('OK %s -> %s (%d stores)' % (lever, png, len(rows)))
 
 
 def cmd_commit(a):
@@ -640,6 +684,11 @@ def main():
     s = sub.add_parser('stylist-base')
     s.add_argument('--sales', nargs='+', required=True, help='full-month sales CSVs for the baseline months (Sep-Nov)')
     s.set_defaults(fn=cmd_stylist_base)
+    s = sub.add_parser('shots')
+    s.add_argument('--levers', nargs='+', default=['LTR', 'UPT', 'Conversion'])
+    s.add_argument('--outdir', required=True)
+    s.add_argument('--force', action='store_true', help='render a lever even when it has no values yet')
+    s.set_defaults(fn=cmd_shots)
     s = sub.add_parser('commit')
     s.add_argument('--plan', required=True)
     s.add_argument('--upto', type=int)
