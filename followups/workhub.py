@@ -231,6 +231,81 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .item .t{font-weight:550}.item .w{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);font-style:italic}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ctx{font-size:12.5px;margin-top:3px;color:var(--ink)}
+.item.click{cursor:pointer;border-radius:6px;padding-left:6px;padding-right:6px;margin:0 -6px}.item.click:hover{background:var(--chip)}
+.item .ext{margin-left:4px;font-size:12px}
+.panel{cursor:default;margin:8px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.panel .msg{border-left:3px solid var(--line);padding:2px 0 2px 8px;margin:6px 0;font-size:12.5px;white-space:pre-wrap}
+.panel .msg b{font-weight:600}.panel .msg .when{color:var(--muted);font-size:11px;margin-left:6px}
+.panel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.panel button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.panel button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel button:disabled{opacity:.5;cursor:default}
+.panel textarea{width:100%;min-height:90px;margin-top:8px;font:inherit;font-size:13px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.panel .to{font-size:12px;color:var(--muted);margin-top:6px}.panel .status{font-size:12px;margin-top:6px}
+.setup-banner{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:13px}
+"""
+
+
+APP_JS = r"""
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? 'POST' : 'GET',
+    headers: {'X-WorkHub-Token': WH_TOKEN, 'Content-Type': 'application/json'},
+    body: body ? JSON.stringify(body) : undefined});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(label, cls, fn) { const b = el('button', cls, label); b.addEventListener('click', ev => { ev.stopPropagation(); fn(b); }); return b; }
+function gone(item, msg) {
+  item.style.opacity = .45; item.querySelector('.panel').hidden = true;
+  const w = item.querySelector('.w'); if (w) w.textContent = msg;
+  setTimeout(() => item.remove(), 1500);
+}
+function fill(item, d) {
+  const p = item.querySelector('.panel'); p.innerHTML = '';
+  if (d.context) p.appendChild(el('div', 'ctx', d.context));
+  (d.messages || []).forEach(m => {
+    const box = el('div', 'msg'); const h = el('div'); h.appendChild(el('b', '', m.from)); h.appendChild(el('span', 'when', m.when));
+    box.appendChild(h); box.appendChild(el('div', '', m.text)); p.appendChild(box);
+  });
+  if (d.note) p.appendChild(el('div', 'to', d.note));
+  const status = el('div', 'status');
+  const row = el('div', 'btns');
+  if (d.link) row.appendChild(btn(d.source === 'slack' ? 'Open in Slack' : 'Open in Gmail', '', () => window.open(d.link, '_blank')));
+  row.appendChild(btn('Done', '', async b => { b.disabled = true; try { await api('/api/done', {id: d.id}); gone(item, 'Marked done'); } catch (e) { status.textContent = e.message; b.disabled = false; } }));
+  row.appendChild(btn('Snooze ' + d.snooze_hours + ' hrs', '', async b => { b.disabled = true; try { await api('/api/snooze', {id: d.id}); gone(item, 'Snoozed'); } catch (e) { status.textContent = e.message; b.disabled = false; } }));
+  p.appendChild(row);
+  if (d.can_reply) {
+    const ta = el('textarea'); ta.placeholder = d.reply_hint || 'Write your reply…'; p.appendChild(ta);
+    let allBox = null;
+    if (d.source !== 'slack') {
+      const lab = el('label', 'to'); allBox = el('input'); allBox.type = 'checkbox'; allBox.checked = true;
+      lab.appendChild(allBox); lab.appendChild(document.createTextNode(' Reply all'));
+      p.appendChild(lab);
+    }
+    const to = el('div', 'to', d.reply_to ? ('To: ' + d.reply_to) : ''); p.appendChild(to);
+    const send = btn('Send', 'primary', async b => {
+      const text = ta.value.trim(); if (!text) { status.textContent = 'Type a reply first.'; return; }
+      if (!confirm('Send this reply now?\n\n' + (d.reply_to ? 'To: ' + d.reply_to + '\n\n' : '') + text)) return;
+      b.disabled = true; status.textContent = 'Sending…';
+      try { const r = await api('/api/reply', {id: d.id, text: text, reply_all: allBox ? allBox.checked : false}); gone(item, r.message || 'Sent'); }
+      catch (e) { status.textContent = 'Not sent: ' + e.message; b.disabled = false; }
+    });
+    const r2 = el('div', 'btns'); r2.appendChild(send); p.appendChild(r2);
+  } else if (d.reply_blocked) {
+    p.appendChild(el('div', 'to', d.reply_blocked));
+  }
+  p.appendChild(status);
+}
+document.querySelectorAll('.item.click').forEach(item => item.addEventListener('click', async ev => {
+  if (ev.target.closest('a,button,textarea,input,label,.panel')) return;
+  const p = item.querySelector('.panel');
+  if (!p.hidden) { p.hidden = true; return; }
+  p.hidden = false; p.textContent = 'Loading…';
+  try { fill(item, await api('/api/item/' + item.dataset.id)); } catch (e) { p.textContent = 'Could not load: ' + e.message; }
+}));
 """
 
 
@@ -247,7 +322,7 @@ def bar(a):
     return f'<div class="bar"><i class="bg-{status_cls(a)}" style="width:{w:.0f}%"></i></div>'
 
 
-def render(state, data_dir, repo):
+def render(state, data_dir, repo, token=None):
     t_now = dt.datetime.now().replace(microsecond=0)
     sales = load_sales(repo)
     health = load_health(repo)
@@ -342,11 +417,17 @@ def render(state, data_dir, repo):
         age = t_now - started
         hrs = int(age.total_seconds() // 3600)
         age_s = f"{hrs // 24}d" if hrs >= 48 else f"{hrs}h"
-        title = f'<a href="{esc(i["link"])}">{esc(i["title"])}</a>' if i.get("link") else esc(i["title"])
         who = f'{esc(i["who"])} · ' if i.get("who") else ""
         det = f' · {esc(i["detail"])}' if i.get("detail") and i["source"] in ("approval_group", "escalations", "manual") else ""
+        ctx = f'<div class="ctx">{esc(i["context"])}</div>' if i.get("context") else ""
+        if token:  # app mode: click the item to open its panel (context, thread, Open / Done / Snooze / Reply)
+            ext = f' <a class="ext" href="{esc(i["link"])}" target="_blank" title="Open in Gmail / Slack">↗</a>' if i.get("link") else ""
+            return (f'<div class="item click" data-id="{esc(i["id"])}"><span class="pill">{labels.get(i["source"], i["source"])}</span> '
+                    f'<span class="t">{esc(i["title"])}</span>{ext}<div class="w">{who}{age_s} old{det}</div>{ctx}'
+                    f'<div class="panel" hidden></div></div>')
+        title = f'<a href="{esc(i["link"])}">{esc(i["title"])}</a>' if i.get("link") else esc(i["title"])
         return (f'<div class="item"><span class="pill">{labels.get(i["source"], i["source"])}</span> '
-                f'<span class="t">{title}</span><div class="w">{who}{age_s} old{det}</div></div>')
+                f'<span class="t">{title}</span><div class="w">{who}{age_s} old{det}</div>{ctx}</div>')
     first = [i for i in overdue if i["source"] in ("approval_group", "slack", "gmail_inbound", "escalations", "manual")]
     waiting = [i for i in overdue if i["source"] == "gmail_sent"]
     parts.append(
@@ -422,14 +503,17 @@ def render(state, data_dir, repo):
     parts.append('<section class="card s12"><h2>Dashboards</h2>' + " · ".join(
         f'<a href="https://vaikanha123.github.io/BSC_Dashboard/{u}">{n}</a>' for n, u in links) + "</section>")
     parts.append("</main>")
+    if token:
+        parts.append(f"<script>const WH_TOKEN={json.dumps(token)};</script><script>{APP_JS}</script>")
 
+    refresh = "" if token else '<meta http-equiv="refresh" content="300">'  # app mode must not reload mid-reply
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta http-equiv="refresh" content="300"><title>WorkHub</title>'
+            f'{refresh}<title>WorkHub</title>'
             f"<style>{CSS}</style></head><body>" + "".join(parts) + "</body></html>")
 
 
 def write(state, data_dir, out_path, repo=None):
-    page = render(state, data_dir, repo or DEFAULT_REPO)
+    page = render(state, data_dir, repo or DEFAULT_REPO)  # static fallback copy; the live app is workhub_server.py
     tmp = out_path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(page)

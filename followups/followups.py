@@ -152,12 +152,14 @@ def gmail_link(url):
     inbox opens instead of the email. Putting the account in the path ('/mail/u/<email>/') avoids the redirect.
     The thread is addressed as 'thread-f:<decimal id>', the form Gmail's own links use."""
     import re
-    url = re.sub(r"mail\.google\.com/mail/\?authuser=([^#&]+)#", r"mail.google.com/mail/u/\1/#", url or "")
-    m = re.search(r"mail\.google\.com/mail/u/([^/#?]+)/#all/(?:thread-f:)?([0-9a-fA-F]+)$", url)
+    # Gmail only accepts the account's sign-in NUMBER in the path (an email there gives a 404).
+    # The BSC account is /u/0/ in Vaibhav's Chrome (tested 2026-12-03); config key gmail_account overrides.
+    acct = str(load_config().get("gmail_account", 0))
+    url = re.sub(r"mail\.google\.com/mail/(?:\?authuser=[^#&]+|u/[^/#?]+/)#", f"mail.google.com/mail/u/{acct}/#", url or "")
+    m = re.search(r"mail\.google\.com/mail/u/[^/#?]+/#all/(?:thread-f:)?([0-9a-fA-F]+)$", url)
     if not m:
         return url
-    acct = m.group(1) or "vaibhavjoshi@bombayshirts.com"
-    tid = m.group(2)
+    tid = m.group(1)
     dec = tid if not re.search(r"[a-fA-F]", tid) and len(tid) > 17 else str(int(tid, 16))
     return f"https://mail.google.com/mail/u/{acct}/#all/thread-f:{dec}"
 
@@ -266,7 +268,7 @@ def cmd_sync(path):
                 items[iid] = {
                     "id": iid, "key": key, "source": src,
                     "title": o.get("title", ""), "who": o.get("who", ""),
-                    "link": o.get("link", ""), "detail": o.get("detail", ""),
+                    "link": o.get("link", ""), "detail": o.get("detail", ""), "context": o.get("context", ""),
                     "started_at": iso(started),
                     "due_at": iso(parse(o["due_at"]) if o.get("due_at") else compute_due(src, started, hours, cfg)),
                     "status": "open", "snooze_until": None, "last_popped": None, "pops": 0,
@@ -274,7 +276,7 @@ def cmd_sync(path):
                 }
                 added += 1
                 continue
-            for fld in ("title", "who", "link", "detail"):
+            for fld in ("title", "who", "link", "detail", "context"):
                 if o.get(fld):
                     it[fld] = o[fld]
             if resolved:
@@ -357,7 +359,24 @@ def item_lines(it, t_now):
     return head, it["title"], detail
 
 
+def ensure_server():
+    """Start the WorkHub app (http://127.0.0.1:8765) if it is not running."""
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", 8765), timeout=1):
+            return
+    except OSError:
+        pass
+    srv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workhub_server.py")
+    if not os.path.exists(srv):
+        return
+    pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    subprocess.Popen([pyw if os.path.exists(pyw) else sys.executable, srv],
+                     creationflags=0x00000008 | 0x00000200, close_fds=True)
+
+
 def cmd_check(force=False):
+    ensure_server()
     cfg = load_config()
     t_now = now()
     if not force and not in_work_time(t_now, cfg):
@@ -441,8 +460,7 @@ def cmd_popup(ids):
             if link:
                 webbrowser.open(link)
             else:
-                write_list_html(load_state())
-                webbrowser.open("file:///" + LIST_HTML.replace("\\", "/"))
+                webbrowser.open("http://127.0.0.1:8765/")
 
         for it in items[:MAX]:
             head, title, detail = item_lines(it, t_now)
