@@ -416,7 +416,24 @@ def stylist_rows(c, a):
         store = r['store'] or store
         r['store'], r['total'] = store, r['name'] == 'STORE TOTAL'
         rows.append(r)
-    return {'rows': rows}
+    # Daily ranking within each store: revenue month to date through the latest day (yesterday on a normal
+    # run), best first; untagged sales are not ranked. prev_rank = the same ranking one day earlier.
+    def ranks(stats):
+        out = {}
+        for s, sty in stats.items():
+            named = sorted(((v['revenue'], k) for k, v in sty.items() if k != NO_STYLIST and v['bills'] > 0), reverse=True)
+            out[s] = {k: i + 1 for i, (_, k) in enumerate(named)}
+        return out
+    df, last = c['df'], c['last']
+    now_r = ranks(stylist_stats(df))
+    prev_df = df[df['Day_str'] < last]
+    prev_r = ranks(stylist_stats(prev_df)) if len(prev_df) else {}
+    for r in rows:
+        k = (r['name'] or '').strip().lower()
+        if not r['total']:
+            r['rank'] = now_r.get(r['store'], {}).get(k)
+            r['prev_rank'] = prev_r.get(r['store'], {}).get(k)
+    return {'rows': rows, 'asof': last, 'prev_day': max(prev_df['Day_str']) if len(prev_df) else None}
 
 
 def cmd_commit(a):
