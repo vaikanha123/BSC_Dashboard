@@ -513,6 +513,14 @@ def cmd_add(title, due, who, link):
 
 # ---------- list page ----------
 def write_list_html(state):
+    """WorkHub page (sales, follow-ups, calendar, health, Elevate). Falls back to a plain list if it fails."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import workhub
+        workhub.write(state, DATA, LIST_HTML, load_config().get("repo"))
+        return
+    except Exception as e:
+        log(f"workhub page failed, wrote plain list: {e!r}")
     t_now = now()
     rows = sorted((i for i in state["items"].values() if i["status"] == "open"), key=lambda i: i["due_at"])
     trs = []

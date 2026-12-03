@@ -10,7 +10,7 @@ if (-not (Test-Path $pythonw)) { throw "pythonw.exe not found at $pythonw" }
 $data = Join-Path $env:LOCALAPPDATA 'BSCFollowups'
 $bin  = Join-Path $data 'bin'
 New-Item -ItemType Directory -Force $bin | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'followups.py') (Join-Path $bin 'followups.py') -Force
+Copy-Item (Join-Path $PSScriptRoot 'followups.py'), (Join-Path $PSScriptRoot 'workhub.py') $bin -Force
 $script = Join-Path $bin 'followups.py'
 
 # Remove the old toast-notification pieces (their buttons never worked on this laptop)
