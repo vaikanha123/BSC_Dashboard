@@ -145,6 +145,13 @@ def item_id(key):
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
 
 
+def gmail_link(url):
+    """Gmail web no longer opens '#all/<hex thread id>'; it needs '#all/thread-f:<same id in decimal>'."""
+    import re
+    m = re.search(r"#all/([0-9a-fA-F]{12,20})$", url or "")
+    return url[:m.start(1)] + f"thread-f:{int(m.group(1), 16)}" if m else url
+
+
 # ---------- timers ----------
 def in_work_time(t, cfg):
     h0, h1 = cfg["work_hours"]
@@ -228,6 +235,8 @@ def cmd_sync(path):
                 rows = list(rows) + [{"source": "approval_group", "key": f"approvals:{day}", "resolved": True}]
         checked_keys = set()
         for o in rows:
+            if o.get("link"):
+                o = dict(o, link=gmail_link(o["link"]))
             key = o["key"]
             src = o["source"]
             iid = item_id(key)
