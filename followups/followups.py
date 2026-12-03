@@ -30,7 +30,7 @@ STATE = os.path.join(DATA, "state.json")
 CONFIG = os.path.join(DATA, "config.json")
 LOCK = os.path.join(DATA, "state.lock")
 LOG = os.path.join(DATA, "followups.log")
-LIST_HTML = os.path.join(DATA, "followups.html")
+LIST_HTML = os.path.join(DATA, "workhub.html")
 
 DEFAULT_CONFIG = {
     "work_hours": [10, 19],            # pop-ups only between these hours (local time)
@@ -392,7 +392,7 @@ def cmd_popup(ids):
         t_now = now()
         BG, FG, MUTED, ACCENT = "#ffffff", "#1f1f1f", "#666666", "#b3261e"
         root = tk.Tk()
-        root.title("Follow-ups due")
+        root.title("WorkHub")
         root.configure(bg=BG)
         root.attributes("-topmost", True)
         root.resizable(False, False)
@@ -526,11 +526,11 @@ def write_list_html(state):
             f'<td>{esc(it["who"])}</td><td>{esc(it["title"])}</td>'
             f'<td>{esc(parse(it["started_at"]).strftime("%d %b %H:%M"))}</td><td>{status}</td><td>{link}</td>'
             f'<td><code>{it["id"]}</code></td></tr>')
-    page = f"""<!doctype html><meta charset="utf-8"><title>Follow-ups</title>
+    page = f"""<!doctype html><meta charset="utf-8"><title>WorkHub</title>
 <style>body{{font:14px system-ui;margin:24px;background:#fff;color:#222}}table{{border-collapse:collapse;width:100%}}
 td,th{{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}}tr.od td{{background:#fdecea}}
 th{{font-weight:600;background:#f5f5f5}}@media(prefers-color-scheme:dark){{body{{background:#1b1b1b;color:#ddd}}th{{background:#2a2a2a}}tr.od td{{background:#4a2222}}td,th{{border-color:#444}}a{{color:#8ab4f8}}}}</style>
-<h2>Follow-ups: {len(rows)} open, {sum(1 for r in rows if parse(r["due_at"]) <= t_now)} overdue</h2>
+<h2>WorkHub · follow-ups: {len(rows)} open, {sum(1 for r in rows if parse(r["due_at"]) <= t_now)} overdue</h2>
 <p>Updated {t_now.strftime("%a %d %b %I:%M %p")} · last check of mail/Slack {esc(state.get("last_sync") or "never")}</p>
 <table><tr><th>Type</th><th>Who</th><th>What</th><th>Since</th><th>Timer</th><th></th><th>id</th></tr>{"".join(trs)}</table>"""
     with open(LIST_HTML, "w", encoding="utf-8") as f:

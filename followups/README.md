@@ -1,12 +1,12 @@
-# Follow-up pop-ups
+# WorkHub
 
-Per-item timers that pop an always-on-top reminder window (Open / Snooze 4 hrs / Done per item) when they run out.
+WorkHub: per-item follow-up timers that pop an always-on-top reminder window (Open / Snooze 4 hrs / Done per item) when they run out.
 
 | Piece | Where | When |
 |---|---|---|
 | `followups.py` (installed copy) | `%LOCALAPPDATA%\BSCFollowups\bin\` | — |
 | State, config, list page, log | `%LOCALAPPDATA%\BSCFollowups\` (private, never in git) | — |
-| Timer check → pop-ups | Windows task **BSC Follow-up Pop-ups** | every 15 min + at logon |
+| Timer check → pop-ups | Windows task **WorkHub** | every 15 min + at logon |
 | Gmail / Slack / escalations collector | Claude scheduled task `bsc-followup-collector` | :05 past, 10:00–18:00, Mon–Sat |
 
 Install or update after editing `followups.py`: run `install.ps1` (no admin needed).
@@ -19,4 +19,4 @@ Email reminders only pop after the collector has opened that thread near the dea
 (Gmail search shows the latest *matching* message, not the thread's latest).
 
 Manual reminder: `python followups.py add --title "Chase X" --due "2026-12-05 15:00"`
-List: `python followups.py list` · full page: `%LOCALAPPDATA%\BSCFollowups\followups.html`
+List: `python followups.py list` · full page: `%LOCALAPPDATA%\BSCFollowups\workhub.html`
