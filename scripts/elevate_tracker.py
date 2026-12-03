@@ -401,6 +401,24 @@ def stylist_view(c, a):
             'values': vals}
 
 
+def stylist_rows(c, a):
+    """The 'Stylist view' rows as dicts for elevate.html (None when the baseline file is missing)."""
+    if not os.path.exists(STYLIST_BASE):
+        return None
+    vals = stylist_view(c, a)['values'][4:]
+    keys = ['store', 'name', 'levers', 'bills', 'revenue', 'aov', 'upt', 'upt_base', 'upt_target', 'new_bills',
+            'new_pace', 'repeat', 'rep_pace', 'nps_n', 'nps', 'watch']
+    rows, store = [], None
+    for v in vals:
+        if not any(x != '' for x in v):
+            continue
+        r = {k: (None if x == '' else x) for k, x in zip(keys, v)}
+        store = r['store'] or store
+        r['store'], r['total'] = store, r['name'] == 'STORE TOTAL'
+        rows.append(r)
+    return {'rows': rows}
+
+
 def cmd_commit(a):
     with open(a.plan, encoding='utf-8') as f:
         plan = json.load(f)
@@ -571,7 +589,7 @@ def cmd_dashboard(a):
             'generated': dt.datetime.now().strftime('%Y-%m-%d %H:%M'), 'live': in_window,
             'window': [START.isoformat(), END.isoformat()], 'nps_stamp': c['raw'].get('stamp'),
             'targets': load_targets(), 'today': snap, 'history': hist,
-            'sales': store_sales(c), 'effort': effort(a.logs, c),
+            'sales': store_sales(c), 'effort': effort(a.logs, c), 'stylists': stylist_rows(c, a),
             'links': {'tracker': TRACKER_URL, 'plan': PLAN_URL}}
     with open(HTML, encoding='utf-8') as f:
         html = f.read()
