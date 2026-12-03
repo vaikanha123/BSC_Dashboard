@@ -239,11 +239,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .panel .msg b{font-weight:600}.panel .msg .when{color:var(--muted);font-size:11px;margin-left:6px}
 .panel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .panel button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.panel button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .panel button:disabled{opacity:.5;cursor:default}
-.panel textarea{width:100%;min-height:90px;margin-top:8px;font:inherit;font-size:13px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .panel .to{font-size:12px;color:var(--muted);margin-top:6px}.panel .status{font-size:12px;margin-top:6px}
-.setup-banner{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:13px}
 """
 
 
@@ -277,26 +274,6 @@ function fill(item, d) {
   row.appendChild(btn('Done', '', async b => { b.disabled = true; try { await api('/api/done', {id: d.id}); gone(item, 'Marked done'); } catch (e) { status.textContent = e.message; b.disabled = false; } }));
   row.appendChild(btn('Snooze ' + d.snooze_hours + ' hrs', '', async b => { b.disabled = true; try { await api('/api/snooze', {id: d.id}); gone(item, 'Snoozed'); } catch (e) { status.textContent = e.message; b.disabled = false; } }));
   p.appendChild(row);
-  if (d.can_reply) {
-    const ta = el('textarea'); ta.placeholder = d.reply_hint || 'Write your reply…'; p.appendChild(ta);
-    let allBox = null;
-    if (d.source !== 'slack') {
-      const lab = el('label', 'to'); allBox = el('input'); allBox.type = 'checkbox'; allBox.checked = true;
-      lab.appendChild(allBox); lab.appendChild(document.createTextNode(' Reply all'));
-      p.appendChild(lab);
-    }
-    const to = el('div', 'to', d.reply_to ? ('To: ' + d.reply_to) : ''); p.appendChild(to);
-    const send = btn('Send', 'primary', async b => {
-      const text = ta.value.trim(); if (!text) { status.textContent = 'Type a reply first.'; return; }
-      if (!confirm('Send this reply now?\n\n' + (d.reply_to ? 'To: ' + d.reply_to + '\n\n' : '') + text)) return;
-      b.disabled = true; status.textContent = 'Sending…';
-      try { const r = await api('/api/reply', {id: d.id, text: text, reply_all: allBox ? allBox.checked : false}); gone(item, r.message || 'Sent'); }
-      catch (e) { status.textContent = 'Not sent: ' + e.message; b.disabled = false; }
-    });
-    const r2 = el('div', 'btns'); r2.appendChild(send); p.appendChild(r2);
-  } else if (d.reply_blocked) {
-    p.appendChild(el('div', 'to', d.reply_blocked));
-  }
   p.appendChild(status);
 }
 document.querySelectorAll('.item.click').forEach(item => item.addEventListener('click', async ev => {
