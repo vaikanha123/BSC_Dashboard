@@ -156,7 +156,7 @@ def load_feed(data_dir):
 
 
 # ---------------------------------------------------------------- summary
-def build_summary(sales, follow, health, elevate):
+def build_summary(sales, follow, health, elevate, public=False):
     out = []
     if sales:
         offline = [r for r in sales["stores"].values() if r["region"] in ("North", "South", "West")]
@@ -171,7 +171,9 @@ def build_summary(sales, follow, health, elevate):
         if behind:
             names = ", ".join(f"{esc(r['store'])} ({r['mtd'] / r['mtdT'] * 100:.0f}%)" for r in behind[:3])
             out.append(f"Furthest behind: {names}.")
-    if follow["overdue"]:
+    if public:
+        pass
+    elif follow["overdue"]:
         kinds = []
         for src, one, many in (("approval_group", "approval batch", "approval batches"),
                                ("slack", "Slack ask", "Slack asks"),
@@ -299,12 +301,14 @@ def bar(a):
     return f'<div class="bar"><i class="bg-{status_cls(a)}" style="width:{w:.0f}%"></i></div>'
 
 
-def render(state, data_dir, repo, token=None):
+def render(state, data_dir, repo, token=None, public=False):
+    """public=True: business data only (sales, stores, NPS/fit, Elevate) for the public GitHub site.
+    No emails, Slack, calendar, follow-ups, automations or notes, and no time-of-day stamp."""
     t_now = dt.datetime.now().replace(microsecond=0)
     sales = load_sales(repo)
     health = load_health(repo)
     elevate = load_elevate(repo)
-    feed = load_feed(data_dir)
+    feed = {} if public else load_feed(data_dir)
 
     def p(s):
         return dt.datetime.fromisoformat(s) if s else None
@@ -313,7 +317,7 @@ def render(state, data_dir, repo, token=None):
     overdue = sorted((i for i in open_items if p(i["due_at"]) <= t_now), key=lambda i: i["due_at"])
     upcoming = sorted((i for i in open_items if p(i["due_at"]) > t_now), key=lambda i: i["due_at"])
     follow = {"overdue": overdue, "upcoming": upcoming}
-    summary = build_summary(sales, follow, health, elevate)
+    summary = build_summary(sales, follow, health, elevate, public)
     parts = []
 
     # ticker
@@ -331,8 +335,13 @@ def render(state, data_dir, repo, token=None):
 
     stamp = t_now.strftime("%a %d %b %Y · %I:%M %p").replace(" 0", " ")
     data_note = f"sales through {sales['last'].strftime('%d %b')}" if sales else "sales data missing"
-    parts.append(f'<header><h1>WorkHub</h1><div class="meta">Updated {stamp} · {data_note} · '
-                 f'mail &amp; Slack checked {esc((state.get("last_sync") or "never").replace("T", " ")[:16])}</div></header><main>')
+    if public:
+        el_note = f" · Elevate as of {elevate['day'].strftime('%d %b')}" if elevate else ""
+        parts.append(f'<header><h1>WorkHub</h1><div class="meta">{data_note[0].upper() + data_note[1:]}{el_note}'
+                     f' · business view (emails, Slack and calendar stay private)</div></header><main>')
+    else:
+        parts.append(f'<header><h1>WorkHub</h1><div class="meta">Updated {stamp} · {data_note} · '
+                     f'mail &amp; Slack checked {esc((state.get("last_sync") or "never").replace("T", " ")[:16])}</div></header><main>')
 
     # brief
     note = feed.get("note")
@@ -385,6 +394,7 @@ def render(state, data_dir, repo, token=None):
     else:
         parts.append('<section class="card s12"><h2>Sales</h2><p class="empty">Could not read index.html from the repo.</p></section>')
 
+    n_private = len(parts)  # needs-you, waiting, calendar: dropped in public mode
     # needs you
     labels = {"approval_group": "Approvals", "slack": "Slack", "gmail_inbound": "Reply needed",
               "gmail_sent": "Waiting on them", "escalations": "Escalations", "manual": "Reminder"}
@@ -431,6 +441,9 @@ def render(state, data_dir, repo, token=None):
             f'<div class="w">{esc(e.get("with", ""))}</div></div>' for e in cal)
     parts.append(f'<section class="card s4"><h2>Today\'s calendar</h2>{cal_html}</section>')
 
+    if public:
+        del parts[n_private:]
+
     # health
     h_rows = []
     for key, label in (("nps", "NPS"), ("fit", "Fit")):
@@ -461,6 +474,7 @@ def render(state, data_dir, repo, token=None):
                      f'<p class="sub" style="margin:8px 0 0">As of {elevate["day"].strftime("%d %b")} · '
                      f'<a href="https://vaikanha123.github.io/BSC_Dashboard/elevate.html">open Elevate page</a></p></section>')
 
+    n_auto = len(parts)
     # automations
     tasks = feed.get("tasks")
     if tasks:
@@ -474,11 +488,14 @@ def render(state, data_dir, repo, token=None):
         auto = '<p class="empty">Fills on the next hourly check.</p>'
     parts.append(f'<section class="card s4"><h2>Automations</h2>{auto}</section>')
 
+    if public:
+        del parts[n_auto:]
+
     # links
     links = [("Main dashboard", "index.html"), ("Store briefing", "store-briefing.html"), ("Store audit", "store-audit.html"),
              ("Stylist tracker", "stylist-weekly-tracker.html"), ("West MTD", "west-mtd.html"), ("Elevate", "elevate.html")]
     parts.append('<section class="card s12"><h2>Dashboards</h2>' + " · ".join(
-        f'<a href="https://vaikanha123.github.io/BSC_Dashboard/{u}">{n}</a>' for n, u in links) + "</section>")
+        f'<a href="{"" if public else "https://vaikanha123.github.io/BSC_Dashboard/"}{u}">{n}</a>' for n, u in links) + "</section>")
     parts.append("</main>")
     if token:
         parts.append(f"<script>const WH_TOKEN={json.dumps(token)};</script><script>{APP_JS}</script>")
