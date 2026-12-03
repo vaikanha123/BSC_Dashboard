@@ -8,6 +8,10 @@ elevate_tracker.py -- Project Elevate (Dec 1 2026 - Jan 31 2027) daily feed + li
                 'Daily calls'      bill date | store | order no.        (NPS stores)
                 'Detractor RCA'    survey date | store | order no. | answer (NPS stores)
               Nothing already written (per the state file) is planned again.
+              Also plans 'stylist_view': the whole 'Stylist view' tab (clear, then write), one block per
+              Elevate store -- store total, then each stylist's MTD vs their own Sep-Nov monthly average.
+  stylist-base : build data/elevate_stylist_base.json (Sep-Nov per stylist per store) from the
+              full-month sales files; run once (the baseline is fixed).
   commit    : after every append succeeded, record the planned keys in the state file.
   dashboard : compute today's month-to-date metrics, store them in data/elevate_history.json and
               rebuild elevate.html (revenue earned vs plan, store sales vs target, cohort scoreboard,
@@ -239,11 +243,162 @@ def cmd_plan(a):
             out.append({'kind': kind, 'tab': tab, 'range': "'%s'!A1" % tab, 'rows': chunk,
                         'keys': [keyf[kind](r) for r in chunk]})
     plan = {'asof': last, 'month': month, 'nps_stamp': c['raw'].get('stamp'), 'appends': out, 'state_new': state['new']}
+    if os.path.exists(STYLIST_BASE):
+        plan['stylist_view'] = stylist_view(c, a)
+        print('stylist view: %d rows for the %r tab' % (len(plan['stylist_view']['values']), STYLIST_TAB))
+    else:
+        print('NOTE: no %s -- run the stylist-base command; stylist view skipped' % STYLIST_BASE)
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(plan, f, ensure_ascii=False, indent=1)
     print('as of %s | history %d, bills %d, calls %d, detractors %d rows | %s'
           % (last, len(hist), len(bills), len(calls), len(rca), c['raw'].get('stamp')))
     print('OK -> %s' % a.out)
+
+
+# ---------------------------------------------------------------- stylist view (overwritten tab)
+STYLIST_BASE = os.path.join(REPO, 'data', 'elevate_stylist_base.json')
+STYLIST_TAB = 'Stylist view'
+NO_STYLIST = '(no stylist tagged)'
+
+
+def stylist_stats(df):
+    """{store: {stylist key (lower case): {name, bills, units, revenue, new_bills, repeat}}} -- product lines only
+    (shipping lines never carry a stylist and would count as zero-value untagged bills), uniform orders out.
+    load_sales_csv already keeps order rows only (returns dropped)."""
+    g = df[~df['UniformOrder'] & (df['Line type'].astype(str).str.lower() == 'product')].copy()
+    g['Sty'] = g['Assisting staff member name'].fillna('').astype(str).str.strip()
+    out = {}
+    for (s, st), x in g.groupby(['store', 'Sty']):
+        k = st.lower() or NO_STYLIST
+        out.setdefault(s, {})[k] = dict(
+            name=st or NO_STYLIST, bills=int(x['Order name'].nunique()), units=float(x['Qty'].sum()),
+            revenue=float(x['Revenue'].sum()), new_bills=int(x.loc[x['Segment'] == 'new', 'Order name'].nunique()),
+            repeat=int(x.loc[x['Segment'] == 'returning', 'Customer ID'].nunique()))
+    return out
+
+
+def cmd_stylist_base(a):
+    """Sep-Nov per-stylist baseline (per month the stylist billed in), cached in data/elevate_stylist_base.json."""
+    months = {}
+    for path in a.sales:
+        df = sales(path)
+        months[max(df['Day_str'].dropna())[:7]] = stylist_stats(df)
+    base = {}
+    for m, stores in sorted(months.items()):
+        for s, sty in stores.items():
+            for k, v in sty.items():
+                b = base.setdefault(s, {}).setdefault(k, dict(name=v['name'], months=0, bills=0, units=0.0,
+                                                              revenue=0.0, new_bills=0, repeat=0))
+                b['name'] = v['name']
+                b['last'] = m
+                b['months'] += 1
+                for f in ('bills', 'units', 'revenue', 'new_bills', 'repeat'):
+                    b[f] += v[f]
+    with open(STYLIST_BASE, 'w', encoding='utf-8') as f:
+        json.dump({'months': sorted(months), 'note': 'Sep-Nov 2026 per stylist per Elevate store; months = months '
+                   'with at least one bill there (monthly averages divide by it). Uniform orders left out.',
+                   'stores': base}, f, ensure_ascii=False, indent=0)
+    print('OK -> %s (%s; %d stores, %d stylist rows)' % (STYLIST_BASE, ', '.join(sorted(months)), len(base),
+                                                       sum(len(v) for v in base.values())))
+
+
+def stylist_view(c, a):
+    """Rows for the 'Stylist view' tab: per Elevate store a store-total row, then each stylist, December MTD
+    vs the stylist's own Sep-Nov monthly average, on the levers that store is trained on."""
+    with open(STYLIST_BASE, encoding='utf-8') as f:
+        base = json.load(f)['stores']
+    df, asof, dim = c['df'], c['asof'], c['dim']
+    scale = dim / asof.day
+    cur = stylist_stats(df)
+    tg = {}
+    for t in load_targets():
+        tg.setdefault(t['store'], {})[t['cohort']] = t
+    # NPS replies this month, matched to the stylist on the order (this month's and last month's orders)
+    o2s = {}
+    frames = [df] + ([sales(a.prev_sales)] if a.prev_sales else [])
+    for d in frames:
+        for o, s in d.drop_duplicates('Order name')[['Order name', 'Assisting staff member name']].values:
+            o2s.setdefault(str(o), (str(s).strip().lower() if isinstance(s, str) and s.strip() else NO_STYLIST))
+    nps = {}
+    ix = c['ix']
+    for r in c['nps_rows']:
+        s, k = SHORT[r[ix['Store']]], o2s.get(str(r[ix['Matched order']]), NO_STYLIST)
+        n = nps.setdefault(s, {}).setdefault(k, [0, 0, 0])
+        n[0] += 1
+        n[1] += r[ix['NPS group']] == 'Promoter'
+        n[2] += r[ix['NPS group']] == 'Detractor'
+
+    def pace(mtd, b):
+        if not b or not b.get('months'):
+            return None
+        avg = b['__f'] / b['months']
+        return round(mtd * scale / avg - 1, 4) if avg else None
+
+    order = ['NPS', 'LTR', 'UPT', 'Conversion']
+    rows = []
+    for s in sorted(FULL, key=lambda x: (-len(tg.get(x, {})), x)):
+        levers = [l for l in order if l in tg.get(s, {})]
+        lever_txt = ', '.join(l + (' (hold)' if tg[s][l]['hold'] else '') for l in levers) or 'No action'
+        upt_t = tg[s]['UPT']['dec'] if 'UPT' in tg.get(s, {}) else None
+        live = {l for l in levers if not tg[s][l]['hold']}
+        cs, bs, ns = cur.get(s, {}), base.get(s, {}), nps.get(s, {})
+        last_base = max((v.get('last', '') for v in bs.values()), default='')
+        keys = set(cs) | {k for k, v in bs.items() if v.get('last') == last_base and k != NO_STYLIST}
+        keys = sorted(keys, key=lambda k: (-cs.get(k, {}).get('revenue', 0), -bs.get(k, {}).get('revenue', 0), k))
+
+        def line(label, m, b, n, is_total):
+            bills, units, rev = m.get('bills', 0), m.get('units', 0), m.get('revenue', 0)
+            upt = round(units / bills, 2) if bills else None
+            b_upt = round(b['units'] / b['bills'], 2) if b.get('bills') else None
+            if is_total and upt_t:
+                b_upt = round(tg[s]['UPT']['base'], 2)
+            nb_p = pace(m.get('new_bills', 0), dict(b, __f=b.get('new_bills', 0))) if b else None
+            rp_p = pace(m.get('repeat', 0), dict(b, __f=b.get('repeat', 0))) if b else None
+            n_rep = n[0] if n else 0
+            n_val = round((n[1] - n[2]) / n[0] * 100) if n and n[0] else None
+            watch = []
+            if not is_total and label != NO_STYLIST:
+                if 'UPT' in live and bills >= 3 and upt is not None and upt_t and upt < upt_t and \
+                        (b_upt is None or upt < b_upt):
+                    watch.append('UPT %.2f below target %.2f%s' % (upt, upt_t, '' if b_upt is None else ' and own %.2f' % b_upt))
+                paced = asof.day >= 7 and bills > 0
+                if 'Conversion' in live and paced and nb_p is not None and nb_p < -0.25 and b.get('new_bills', 0) / b['months'] >= 3:
+                    watch.append('new-customer bills %d%% behind own pace' % round(-nb_p * 100))
+                if 'LTR' in live and paced and rp_p is not None and rp_p < -0.25 and b.get('repeat', 0) / b['months'] >= 3:
+                    watch.append('repeat customers %d%% behind own pace' % round(-rp_p * 100))
+                if 'NPS' in live and n and n[2]:
+                    watch.append('%d NPS detractor%s' % (n[2], '' if n[2] == 1 else 's'))
+                if not bills and b and asof.day >= 5:
+                    watch.append('no bills yet this month')
+            return [s if is_total else '', label, lever_txt if is_total else '', bills, round(rev),
+                    round(rev / bills) if bills else None, upt, b_upt, round(upt_t, 2) if is_total and upt_t else None,
+                    m.get('new_bills', 0), nb_p, m.get('repeat', 0), rp_p, n_rep, n_val, '; '.join(watch)]
+
+        tot = {f: sum(v[f] for v in cs.values()) for f in ('bills', 'units', 'revenue', 'new_bills', 'repeat')}
+        tot_b = {f: sum(v[f] for v in bs.values()) for f in ('bills', 'units', 'revenue', 'new_bills', 'repeat')}
+        tot_b['months'] = 3 if bs else 0
+        tot_n = [sum(v[i] for v in ns.values()) for i in range(3)] if ns else None
+        rows.append(line('STORE TOTAL', tot, tot_b, tot_n, True))
+        for k in keys:
+            m, b = cs.get(k, {}), bs.get(k, {})
+            rows.append(line(m.get('name') or b.get('name') or k, m, b, ns.get(k), False))
+        rows.append([''] * 16)
+    head = [['Stylist view: December MTD through %s (day %d of %d), rewritten every day by the Elevate feed. '
+             'Do not type in this tab.' % (asof.strftime('%d %b %Y'), asof.day, dim)] + [''] * 15,
+            ['Each stylist against their own Sep-Nov monthly average at that store. "Pace" = month-to-date '
+             'scaled to the full month, vs that average (+10% = on course for 10% more than usual). Watch only '
+             'flags the levers the store is being trained on (hold levers are not flagged); pace flags start on day 7. '
+             'Product lines only (shipping lines and returns left out), so store bills and UPT can differ a little from Auto history. '
+             'Store conversion '
+             'needs walk-ins, which are not logged per stylist, so new-customer bills stand in for it. Early in '
+             'the month the pace figures swing a lot.'] + [''] * 15,
+            [''] * 16,
+            ['Store', 'Stylist', 'Store levers', 'Bills MTD', 'Revenue MTD', 'AOV MTD', 'UPT MTD', 'UPT Sep-Nov',
+             'UPT target (Dec)', 'New-customer bills MTD', 'New bills: pace vs Sep-Nov', 'Repeat customers MTD',
+             'Repeat: pace vs Sep-Nov', 'NPS replies (month)', 'NPS (month)', 'Watch']]
+    vals = [[('' if v is None else v) for v in r] for r in head + rows]
+    return {'tab': STYLIST_TAB, 'range': "'%s'!A1" % STYLIST_TAB, 'clear': "'%s'!A1:Z1000" % STYLIST_TAB,
+            'values': vals}
 
 
 def cmd_commit(a):
@@ -447,6 +602,9 @@ def main():
         else:
             s.add_argument('--logs', nargs='*', help='get_values JSON files of the tracker log tabs')
         s.set_defaults(fn=fn)
+    s = sub.add_parser('stylist-base')
+    s.add_argument('--sales', nargs='+', required=True, help='full-month sales CSVs for the baseline months (Sep-Nov)')
+    s.set_defaults(fn=cmd_stylist_base)
     s = sub.add_parser('commit')
     s.add_argument('--plan', required=True)
     s.add_argument('--upto', type=int)

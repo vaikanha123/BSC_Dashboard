@@ -1,0 +1,724 @@
+{
+"months": [
+"2026-09",
+"2026-10",
+"2026-11"
+],
+"note": "Sep-Nov 2026 per stylist per Elevate store; months = months with at least one bill there (monthly averages divide by it). Uniform orders left out.",
+"stores": {
+"Ambience VK": {
+"dileep singh": {
+"name": "Dileep Singh",
+"months": 3,
+"bills": 34,
+"units": 84.0,
+"revenue": 455608.42000000004,
+"new_bills": 15,
+"repeat": 18,
+"last": "2026-11"
+},
+"pradeep pradeep": {
+"name": "Pradeep Pradeep",
+"months": 2,
+"bills": 11,
+"units": 27.0,
+"revenue": 138714.88,
+"new_bills": 7,
+"repeat": 4,
+"last": "2026-10"
+},
+"sahadat ali ahmed": {
+"name": "Sahadat Ali Ahmed",
+"months": 3,
+"bills": 202,
+"units": 517.0,
+"revenue": 2907912.71,
+"new_bills": 100,
+"repeat": 90,
+"last": "2026-11"
+},
+"sarjan yadav": {
+"name": "Sarjan Yadav",
+"months": 3,
+"bills": 218,
+"units": 535.0,
+"revenue": 2686726.0,
+"new_bills": 122,
+"repeat": 86,
+"last": "2026-11"
+},
+"shaheen praveen": {
+"name": "Shaheen Praveen",
+"months": 3,
+"bills": 138,
+"units": 407.0,
+"revenue": 2020997.6199999999,
+"new_bills": 64,
+"repeat": 65,
+"last": "2026-11"
+},
+"rahul rawat": {
+"name": "rahul rawat",
+"months": 1,
+"bills": 10,
+"units": 16.0,
+"revenue": 81580.0,
+"new_bills": 7,
+"repeat": 3,
+"last": "2026-10"
+},
+"deepak thapa": {
+"name": "Deepak Thapa",
+"months": 1,
+"bills": 45,
+"units": 85.0,
+"revenue": 389383.33999999997,
+"new_bills": 33,
+"repeat": 12,
+"last": "2026-11"
+}
+},
+"Andheri": {
+"(no stylist tagged)": {
+"name": "(no stylist tagged)",
+"months": 3,
+"bills": 8,
+"units": 0.0,
+"revenue": 0.0,
+"new_bills": 1,
+"repeat": 7,
+"last": "2026-11"
+},
+"amit kelkar": {
+"name": "Amit Kelkar",
+"months": 3,
+"bills": 159,
+"units": 454.0,
+"revenue": 2082389.3900000001,
+"new_bills": 57,
+"repeat": 88,
+"last": "2026-11"
+},
+"bilal kazi": {
+"name": "Bilal Kazi",
+"months": 3,
+"bills": 89,
+"units": 295.0,
+"revenue": 1554326.47,
+"new_bills": 29,
+"repeat": 53,
+"last": "2026-11"
+},
+"mrinal pacher": {
+"name": "Mrinal Pacher",
+"months": 1,
+"bills": 2,
+"units": 3.0,
+"revenue": 10270.0,
+"new_bills": 2,
+"repeat": 0,
+"last": "2026-09"
+},
+"shraddha kelaskar": {
+"name": "Shraddha kelaskar",
+"months": 2,
+"bills": 61,
+"units": 185.0,
+"revenue": 937799.81,
+"new_bills": 18,
+"repeat": 40,
+"last": "2026-10"
+},
+"samir ansari": {
+"name": "samir ansari",
+"months": 3,
+"bills": 137,
+"units": 341.0,
+"revenue": 1472752.7,
+"new_bills": 52,
+"repeat": 78,
+"last": "2026-11"
+},
+"rahul yadav": {
+"name": "Rahul Yadav",
+"months": 1,
+"bills": 10,
+"units": 41.0,
+"revenue": 147991.99999999997,
+"new_bills": 5,
+"repeat": 5,
+"last": "2026-11"
+},
+"rafiq patel": {
+"name": "rafiq Patel",
+"months": 1,
+"bills": 25,
+"units": 134.0,
+"revenue": 462675.11,
+"new_bills": 16,
+"repeat": 9,
+"last": "2026-11"
+}
+},
+"DLF Midtown": {
+"rohan singh": {
+"name": "Rohan Singh",
+"months": 3,
+"bills": 141,
+"units": 298.0,
+"revenue": 1290586.49,
+"new_bills": 73,
+"repeat": 66,
+"last": "2026-11"
+},
+"charandeep singh": {
+"name": "charandeep singh",
+"months": 1,
+"bills": 21,
+"units": 42.0,
+"revenue": 166256.41999999998,
+"new_bills": 15,
+"repeat": 6,
+"last": "2026-09"
+},
+"nitish sharma": {
+"name": "nitish sharma",
+"months": 3,
+"bills": 34,
+"units": 92.0,
+"revenue": 493192.13,
+"new_bills": 21,
+"repeat": 12,
+"last": "2026-11"
+},
+"lalit shrivastav": {
+"name": "Lalit Shrivastav",
+"months": 1,
+"bills": 1,
+"units": 3.0,
+"revenue": 21970.0,
+"new_bills": 1,
+"repeat": 0,
+"last": "2026-10"
+},
+"jasmeet singh": {
+"name": "Jasmeet Singh",
+"months": 1,
+"bills": 30,
+"units": 66.0,
+"revenue": 268227.52999999997,
+"new_bills": 13,
+"repeat": 17,
+"last": "2026-11"
+}
+},
+"Gurugram": {
+"abhishek kumar": {
+"name": "Abhishek Kumar",
+"months": 2,
+"bills": 104,
+"units": 251.0,
+"revenue": 1227732.18,
+"new_bills": 26,
+"repeat": 76,
+"last": "2026-11"
+},
+"amit kumar": {
+"name": "Amit Kumar",
+"months": 3,
+"bills": 201,
+"units": 613.0,
+"revenue": 3672514.6500000004,
+"new_bills": 58,
+"repeat": 136,
+"last": "2026-11"
+},
+"dileep singh": {
+"name": "Dileep Singh",
+"months": 2,
+"bills": 26,
+"units": 48.0,
+"revenue": 202554.89000000004,
+"new_bills": 9,
+"repeat": 17,
+"last": "2026-10"
+},
+"navjot vegas": {
+"name": "Navjot Vegas",
+"months": 2,
+"bills": 159,
+"units": 445.0,
+"revenue": 2253465.71,
+"new_bills": 54,
+"repeat": 100,
+"last": "2026-10"
+},
+"kuldeep sharma": {
+"name": "kuldeep sharma",
+"months": 3,
+"bills": 107,
+"units": 271.0,
+"revenue": 1223632.65,
+"new_bills": 42,
+"repeat": 61,
+"last": "2026-11"
+},
+"himanshu kumar": {
+"name": "Himanshu Kumar",
+"months": 1,
+"bills": 56,
+"units": 154.0,
+"revenue": 631484.96,
+"new_bills": 24,
+"repeat": 31,
+"last": "2026-11"
+},
+"urvashi rajput": {
+"name": "Urvashi Rajput",
+"months": 1,
+"bills": 19,
+"units": 57.0,
+"revenue": 234047.76999999996,
+"new_bills": 5,
+"repeat": 11,
+"last": "2026-11"
+}
+},
+"Jaipur": {
+"anamika saini": {
+"name": "Anamika Saini",
+"months": 1,
+"bills": 1,
+"units": 2.0,
+"revenue": 3980.0,
+"new_bills": 1,
+"repeat": 0,
+"last": "2026-09"
+},
+"dinesh sharma": {
+"name": "Dinesh Sharma",
+"months": 3,
+"bills": 83,
+"units": 207.0,
+"revenue": 928189.73,
+"new_bills": 38,
+"repeat": 43,
+"last": "2026-11"
+},
+"manish sharma": {
+"name": "Manish Sharma",
+"months": 3,
+"bills": 114,
+"units": 425.0,
+"revenue": 2069993.6399999997,
+"new_bills": 45,
+"repeat": 63,
+"last": "2026-11"
+},
+"tanvi kumari": {
+"name": "tanvi kumari",
+"months": 3,
+"bills": 104,
+"units": 291.0,
+"revenue": 1645148.27,
+"new_bills": 48,
+"repeat": 47,
+"last": "2026-11"
+},
+"yogesh manawat": {
+"name": "yogesh manawat",
+"months": 3,
+"bills": 92,
+"units": 279.0,
+"revenue": 1688170.95,
+"new_bills": 42,
+"repeat": 45,
+"last": "2026-11"
+}
+},
+"Khan Market": {
+"abhishek arya": {
+"name": "Abhishek Arya",
+"months": 3,
+"bills": 170,
+"units": 492.0,
+"revenue": 2355612.86,
+"new_bills": 63,
+"repeat": 95,
+"last": "2026-11"
+},
+"manish chhetri": {
+"name": "Manish Chhetri",
+"months": 1,
+"bills": 11,
+"units": 30.0,
+"revenue": 196391.31,
+"new_bills": 5,
+"repeat": 6,
+"last": "2026-09"
+},
+"navjot vegas": {
+"name": "Navjot Vegas",
+"months": 1,
+"bills": 2,
+"units": 3.0,
+"revenue": 20770.0,
+"new_bills": 2,
+"repeat": 0,
+"last": "2026-09"
+},
+"pradeep pradeep": {
+"name": "Pradeep Pradeep",
+"months": 1,
+"bills": 6,
+"units": 21.0,
+"revenue": 121091.32,
+"new_bills": 3,
+"repeat": 3,
+"last": "2026-09"
+},
+"tisha chabbra": {
+"name": "Tisha Chabbra",
+"months": 1,
+"bills": 1,
+"units": 7.0,
+"revenue": 49567.26,
+"new_bills": 0,
+"repeat": 1,
+"last": "2026-09"
+},
+"yash gupta": {
+"name": "Yash Gupta",
+"months": 1,
+"bills": 54,
+"units": 142.0,
+"revenue": 852233.14,
+"new_bills": 19,
+"repeat": 31,
+"last": "2026-09"
+},
+"anand dubey": {
+"name": "Anand Dubey",
+"months": 2,
+"bills": 110,
+"units": 315.0,
+"revenue": 1700949.2200000002,
+"new_bills": 43,
+"repeat": 65,
+"last": "2026-11"
+},
+"lalit shrivastav": {
+"name": "Lalit Shrivastav",
+"months": 2,
+"bills": 110,
+"units": 297.0,
+"revenue": 1830325.6200000003,
+"new_bills": 37,
+"repeat": 66,
+"last": "2026-11"
+},
+"pari chauhan": {
+"name": "Pari Chauhan",
+"months": 2,
+"bills": 103,
+"units": 351.0,
+"revenue": 1870830.24,
+"new_bills": 45,
+"repeat": 52,
+"last": "2026-11"
+},
+"khan market": {
+"name": "Khan Market",
+"months": 1,
+"bills": 1,
+"units": 1.0,
+"revenue": 500.0,
+"new_bills": 0,
+"repeat": 1,
+"last": "2026-11"
+}
+},
+"LakeShore": {
+"mohammed ahmed": {
+"name": "Mohammed Ahmed",
+"months": 3,
+"bills": 28,
+"units": 86.0,
+"revenue": 362616.30999999994,
+"new_bills": 16,
+"repeat": 12,
+"last": "2026-11"
+},
+"mohd sadath": {
+"name": "Mohd Sadath",
+"months": 3,
+"bills": 148,
+"units": 342.0,
+"revenue": 1473837.7,
+"new_bills": 82,
+"repeat": 63,
+"last": "2026-11"
+},
+"suraj sarkar": {
+"name": "suraj sarkar",
+"months": 3,
+"bills": 111,
+"units": 235.0,
+"revenue": 1090112.29,
+"new_bills": 57,
+"repeat": 52,
+"last": "2026-11"
+},
+"nama naresh": {
+"name": "nama naresh",
+"months": 2,
+"bills": 32,
+"units": 99.0,
+"revenue": 410490.32,
+"new_bills": 18,
+"repeat": 13,
+"last": "2026-11"
+}
+},
+"Mall of India": {
+"arman khan": {
+"name": "Arman Khan",
+"months": 3,
+"bills": 268,
+"units": 607.0,
+"revenue": 2985293.1799999997,
+"new_bills": 137,
+"repeat": 126,
+"last": "2026-11"
+},
+"deepak singh": {
+"name": "Deepak Singh",
+"months": 3,
+"bills": 287,
+"units": 628.0,
+"revenue": 3081403.79,
+"new_bills": 138,
+"repeat": 143,
+"last": "2026-11"
+},
+"wasim akram": {
+"name": "Wasim Akram",
+"months": 3,
+"bills": 124,
+"units": 235.0,
+"revenue": 1121686.2200000002,
+"new_bills": 67,
+"repeat": 55,
+"last": "2026-11"
+},
+"akash soni": {
+"name": "akash soni",
+"months": 2,
+"bills": 68,
+"units": 141.0,
+"revenue": 771373.7,
+"new_bills": 44,
+"repeat": 23,
+"last": "2026-11"
+}
+},
+"Palassio": {
+"(no stylist tagged)": {
+"name": "(no stylist tagged)",
+"months": 1,
+"bills": 1,
+"units": 1.0,
+"revenue": 3990.0,
+"new_bills": 1,
+"repeat": 0,
+"last": "2026-09"
+},
+"amay dwivedi": {
+"name": "Amay Dwivedi",
+"months": 3,
+"bills": 167,
+"units": 383.0,
+"revenue": 1930390.5000000002,
+"new_bills": 73,
+"repeat": 85,
+"last": "2026-11"
+},
+"kuldeep kanaujia": {
+"name": "kuldeep kanaujia",
+"months": 3,
+"bills": 153,
+"units": 382.0,
+"revenue": 2273447.53,
+"new_bills": 62,
+"repeat": 83,
+"last": "2026-11"
+},
+"prashant agnihotri": {
+"name": "prashant agnihotri",
+"months": 3,
+"bills": 58,
+"units": 80.0,
+"revenue": 297986.07999999996,
+"new_bills": 30,
+"repeat": 28,
+"last": "2026-11"
+},
+"shilpa singh": {
+"name": "shilpa singh",
+"months": 3,
+"bills": 128,
+"units": 319.0,
+"revenue": 1627198.47,
+"new_bills": 68,
+"repeat": 51,
+"last": "2026-11"
+}
+},
+"Select City": {
+"lalit shrivastav": {
+"name": "Lalit Shrivastav",
+"months": 2,
+"bills": 48,
+"units": 109.0,
+"revenue": 669632.02,
+"new_bills": 19,
+"repeat": 26,
+"last": "2026-10"
+},
+"ritika rana": {
+"name": "Ritika Rana",
+"months": 3,
+"bills": 179,
+"units": 394.0,
+"revenue": 1844944.06,
+"new_bills": 82,
+"repeat": 89,
+"last": "2026-11"
+},
+"sudheer sudheer": {
+"name": "Sudheer Sudheer",
+"months": 2,
+"bills": 44,
+"units": 118.0,
+"revenue": 498885.93000000005,
+"new_bills": 24,
+"repeat": 17,
+"last": "2026-10"
+},
+"sahiln agarwal": {
+"name": "sahiln agarwal",
+"months": 3,
+"bills": 169,
+"units": 428.0,
+"revenue": 2278624.34,
+"new_bills": 58,
+"repeat": 88,
+"last": "2026-11"
+},
+"rahul rawat": {
+"name": "rahul rawat",
+"months": 2,
+"bills": 116,
+"units": 286.0,
+"revenue": 1312560.1400000001,
+"new_bills": 56,
+"repeat": 58,
+"last": "2026-11"
+},
+"priyajeet sinha": {
+"name": "priyajeet sinha",
+"months": 1,
+"bills": 34,
+"units": 60.0,
+"revenue": 227853.67,
+"new_bills": 18,
+"repeat": 15,
+"last": "2026-11"
+}
+},
+"Vegas Dwarka": {
+"vikas lingwa": {
+"name": "Vikas Lingwa",
+"months": 3,
+"bills": 98,
+"units": 178.0,
+"revenue": 659016.0,
+"new_bills": 48,
+"repeat": 45,
+"last": "2026-11"
+},
+"panku iglesias": {
+"name": "panku iglesias",
+"months": 3,
+"bills": 121,
+"units": 249.0,
+"revenue": 1081702.97,
+"new_bills": 54,
+"repeat": 54,
+"last": "2026-11"
+},
+"priyajeet sinha": {
+"name": "priyajeet sinha",
+"months": 2,
+"bills": 97,
+"units": 162.0,
+"revenue": 708033.8200000001,
+"new_bills": 50,
+"repeat": 44,
+"last": "2026-10"
+},
+"akash soni": {
+"name": "akash soni",
+"months": 1,
+"bills": 2,
+"units": 3.0,
+"revenue": 13570.0,
+"new_bills": 1,
+"repeat": 1,
+"last": "2026-11"
+}
+},
+"Whitefield": {
+"anil kumar": {
+"name": "Anil Kumar",
+"months": 3,
+"bills": 114,
+"units": 294.0,
+"revenue": 1501382.1600000001,
+"new_bills": 56,
+"repeat": 51,
+"last": "2026-11"
+},
+"anjali rana": {
+"name": "Anjali Rana",
+"months": 3,
+"bills": 142,
+"units": 394.0,
+"revenue": 1854431.0899999999,
+"new_bills": 79,
+"repeat": 57,
+"last": "2026-11"
+},
+"niranjan n": {
+"name": "Niranjan N",
+"months": 3,
+"bills": 132,
+"units": 373.0,
+"revenue": 1993151.55,
+"new_bills": 56,
+"repeat": 71,
+"last": "2026-11"
+},
+"surendra gunagi": {
+"name": "Surendra Gunagi",
+"months": 3,
+"bills": 125,
+"units": 398.0,
+"revenue": 2175187.17,
+"new_bills": 53,
+"repeat": 66,
+"last": "2026-11"
+}
+}
+}
+}
