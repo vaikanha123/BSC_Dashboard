@@ -146,10 +146,20 @@ def item_id(key):
 
 
 def gmail_link(url):
-    """Gmail web no longer opens '#all/<hex thread id>'; it needs '#all/thread-f:<same id in decimal>'."""
+    """Make a Gmail thread link that opens the thread itself, not the inbox.
+
+    '/mail/?authuser=<email>#...' redirects to the account's mailbox and drops everything after '#', so the
+    inbox opens instead of the email. Putting the account in the path ('/mail/u/<email>/') avoids the redirect.
+    The thread is addressed as 'thread-f:<decimal id>', the form Gmail's own links use."""
     import re
-    m = re.search(r"#all/([0-9a-fA-F]{12,20})$", url or "")
-    return url[:m.start(1)] + f"thread-f:{int(m.group(1), 16)}" if m else url
+    url = re.sub(r"mail\.google\.com/mail/\?authuser=([^#&]+)#", r"mail.google.com/mail/u/\1/#", url or "")
+    m = re.search(r"mail\.google\.com/mail/u/([^/#?]+)/#all/(?:thread-f:)?([0-9a-fA-F]+)$", url)
+    if not m:
+        return url
+    acct = m.group(1) or "vaibhavjoshi@bombayshirts.com"
+    tid = m.group(2)
+    dec = tid if not re.search(r"[a-fA-F]", tid) and len(tid) > 17 else str(int(tid, 16))
+    return f"https://mail.google.com/mail/u/{acct}/#all/thread-f:{dec}"
 
 
 # ---------- timers ----------
