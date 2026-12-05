@@ -27,7 +27,7 @@ import openpyxl
 import pandas as pd
 
 from bsc_common import (
-    MONTHS, REGION_MAP, load_sales_csv, build_seed_days, build_cat_tree, build_cat_tree_by_region, find_refund_and_cn_sheets, refund_sheet_columns,
+    MONTHS, REGION_MAP, load_sales_csv, build_seed_days, build_cat_tree, build_cat_tree_by_region, build_cat_store, find_refund_and_cn_sheets, refund_sheet_columns,
     process_refund_sheet, replace_const, replace_baseline_key, last_year_baseline, syntax_check_html_js,
 )
 
@@ -167,7 +167,15 @@ def build_prev_month_baselines(prev_month_sales):
             prev_month_daily_cat_tree_units_region.setdefault(reg, {})[str(int(day_num))] = {
                 l1: {l2: int(v[0]) for l2, v in subs.items()} for l1, subs in t.items()}
 
+    # Per store, compact (see build_cat_store), for the Category tab's store filter: the full month's
+    # revenue mix plus day-of-month units for the MTD-vs-MTD units column.
+    cs_month = build_cat_store(df.assign(_m='m'), '_m')
+    cs_daily = build_cat_store(df, 'Day_num', with_rev=False)
+    prev_month_cat_store = {'leaves': cs_month['leaves'], 'month': cs_month['days'].get('m', {}),
+                            'daily': cs_daily['days']}
+
     return {
+        'prevMonthCatStore': prev_month_cat_store,
         'prevMonthCatTree': prev_month_cat_tree,
         'prevMonthCatTreeRegion': prev_month_cat_tree_region,
         'prevMonthDailyCatTreeUnitsRegion': prev_month_daily_cat_tree_units_region,
@@ -210,6 +218,14 @@ def main():
         total = sum(seed_days[dk]['stores'].values())
         print(f"    {dk}: Rs{total:,.0f}")
     content = replace_const(content, 'SEED_DAYS', json.dumps(seed_days))
+    # Per-store category data for the Category tab's store filter (kept out of SEED_DAYS: compact form).
+    cat_store = json.dumps(build_cat_store(df), separators=(',', ':'))
+    if 'const SEED_CAT_STORE = ' in content:
+        content = replace_const(content, 'SEED_CAT_STORE', cat_store)
+    else:
+        i = content.index('const SEED_DAYS = ')
+        i = content.index('\n', i) + 1
+        content = content[:i] + 'const SEED_CAT_STORE = ' + cat_store + ';\n' + content[i:]
 
     if args.targets:
         print(f"Loading targets file: {args.targets}")

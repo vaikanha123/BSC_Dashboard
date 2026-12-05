@@ -148,6 +148,28 @@ def build_cat_tree_by_region(df, value_cols=('Revenue', 'Qty')):
     return {reg: build_cat_tree(g, value_cols) for reg, g in df.groupby(region)}
 
 
+def build_cat_store(df, daily_key='Day_str', with_rev=True):
+    """Compact per-store category data for the Category tab's store filter.
+
+    Returns {'leaves': [[Category, Sub-Category 1], ...], 'days': {day: {store: flat list}}}.
+    Each flat list is [leafIdx, revenue, units, leafIdx, revenue, units, ...] (revenue in whole
+    rupees) or, with with_rev=False, [leafIdx, units, ...]. Leaf indexes point into 'leaves'.
+    Kept flat and index-based because the nested-name form was ~4x larger."""
+    leaves = sorted(set(zip(df['CatL1'], df['CatL2'])))
+    idx = {l: i for i, l in enumerate(leaves)}
+    leaf = pd.Series([idx[l] for l in zip(df['CatL1'], df['CatL2'])], index=df.index)
+    agg = (df.assign(_leaf=leaf).groupby([daily_key, 'POS location name', '_leaf'])
+             .agg(rev=('Revenue', 'sum'), qty=('Qty', 'sum')).reset_index())
+    days = {}
+    for day, store, lf, rev, qty in agg.itertuples(index=False, name=None):
+        rev, qty = int(round(rev)), int(round(qty))
+        if not rev and not qty:
+            continue
+        row = days.setdefault(str(day), {}).setdefault(store, [])
+        row.extend([int(lf), rev, qty] if with_rev else [int(lf), qty])
+    return {'leaves': [list(l) for l in leaves], 'days': days}
+
+
 # Shopify renamed the 'Order or return' column to 'Order or sales reversal' (return rows now say
 # 'reversal', order rows still 'order') from the Oct 30 2026 export on. Scripts keep the old name;
 # read_sales_csv / prepare_sales_df map the new one onto it.
