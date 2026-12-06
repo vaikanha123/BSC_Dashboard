@@ -786,9 +786,9 @@
 {
 "store": "Andheri",
 "cohort": "Conversion",
-"value": 0.58333,
+"value": 0.66667,
 "earned": 0,
-"based": "7 new sales / 12 new walk-ins"
+"based": "6 new sales / 9 new walk-ins"
 },
 {
 "store": "Whitefield",
@@ -800,9 +800,9 @@
 {
 "store": "LakeShore",
 "cohort": "Conversion",
-"value": 0.04545,
-"earned": -27577,
-"based": "1 new sales / 22 new walk-ins"
+"value": 0.05556,
+"earned": -41543,
+"based": "2 new sales / 36 new walk-ins"
 },
 {
 "store": "Gurugram",
