@@ -211,8 +211,7 @@ const BATCH = [
     calAct('LTR', 'Martin’s LTR cohort sessions (calling coaching)', 'Martin sessions')]},
   {c: 'UPT', owners: 'Martin', acts: [calAct('UPT', 'Martin’s UPT cohort sessions', 'Martin sessions'), trainAct('UPT', 'PKT', 'Step 1 · PKT (product knowledge test)', 'PKT'), trainAct('UPT', 'TNI', 'Step 2 · TNI by category', 'TNI'),
     trainAct('UPT', 'Category module', 'Step 3 · category module, re-test pass 80%', 'Category module')]},
-  {c: 'Conversion', owners: 'Martin', acts: [calAct('Conversion', 'Martin’s conversion floor training sessions (greet, needs, trial, close)', 'Martin sessions'),
-    {label: 'Every walk-out logged with a reason, weekly coaching from it', short: 'Walk-out log', owner: 'Store SM', norm: 'log in use', per: s => ({st: 'na', txt: 'no walk-out log yet'})}]}
+  {c: 'Conversion', owners: 'Martin', acts: [calAct('Conversion', 'Martin’s conversion floor training sessions (greet, needs, trial, close)', 'Martin sessions')]}
 ];
 const stepRow = {}; rowsAll.forEach(r => stepRow[key(r.store, r.cohort)] = r);
 let ih = '', stuck = [], totA = 0, cntA = {on: 0, lag: 0, red: 0, wait: 0, na: 0};
@@ -241,6 +240,48 @@ if (stuck.length) {
   ih += '</ul></div>';
 }
 ih += '</div>';
+// ---- cohort progress as a group: pooled month-to-date figure vs the volume-weighted start and step
+const denOf = (c, based) => { const t = String(based || ''); let m;
+  if (c === 'UPT') m = t.match(/(\d+) bills/); else if (c === 'Conversion') m = t.match(/\/ (\d+) new walk-ins/);
+  else if (c === 'LTR') m = t.match(/base (\d+)/); else m = t.match(/(\d+) replies/);
+  return m ? +m[1] : 0; };
+function pooled(c, snap, stores){
+  let num = 0, den = 0, n = 0;
+  (snap || []).filter(r => r.cohort === c && stores.includes(r.store) && r.value != null).forEach(r => { const d = denOf(c, r.based); if (d) { num += r.value * d; den += d; n++; } });
+  return den ? {v: num / den, den, n} : null;
+}
+const GROUP = BATCH.map(b => {
+  const ts = D.targets.filter(t => t.cohort === b.c), w = t => t.cohort === 'NPS' ? 1 : (t.volume || 1), W = ts.reduce((a, t) => a + w(t), 0);
+  const avg = f => ts.reduce((a, t) => a + w(t) * f(t), 0) / W;
+  const start = avg(t => t.base), step = avg(t => t.hold ? t.base : (jan ? t.jan : t.dec)), janT = avg(t => t.hold ? t.base : t.jan);
+  const now = pooled(b.c, D.today, b.stores);
+  const trend = dates.map(d => { const x = pooled(b.c, D.history[d], b.stores); return x ? x.v : null; });
+  const outc = b.stores.map(s => stepRow[key(s, b.c)] || {});
+  const k = {on: 0, lag: 0, red: 0, wait: 0, na: 0}; b.sum.forEach(x => k[x.st]++);
+  return {c: b.c, n: b.stores.length, start, step, janT, now, trend, acts: b.acts.length, k,
+    atStep: outc.filter(r => r.st === 'on').length, improving: outc.filter(r => r.st === 'imp').length, below: outc.filter(r => r.st === 'below').length};
+});
+ih += '<div class="card"><h2>Cohort progress as a group<span>each batch’s stores pooled · month to date through ' + esc(D.asof) + '</span></h2>'
+  + '<div class="explain">Now = the batch’s stores added together (all units ÷ all bills, all new sales ÷ all new walk-ins, all repeat customers ÷ the combined base, all survey replies). Start and ' + (jan ? 'January target' : 'December step') + ' are the store figures weighted by each store’s Sep–Nov volume; stores already above target count at their own start, so the step is the lift the other stores must deliver. The bar runs from start (left) to the ' + (jan ? 'target' : 'step') + ' (tick).</div>'
+  + '<div class="body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">';
+GROUP.forEach(G => {
+  const v = G.now ? G.now.v : null, span = G.step - G.start;
+  const p = v == null || Math.abs(span) < 1e-9 ? null : (v - G.start) / span;
+  const col = p == null ? 'var(--text-mute)' : p >= 1 ? 'var(--good)' : p > 0 ? 'var(--warn)' : 'var(--bad)';
+  const lab = v == null ? 'No data yet' : p == null ? (v >= G.step ? 'Holding' : 'Slipping') : p >= 1 ? 'At the step' : p > 0 ? Math.round(p * 100) + '% of the way' : 'Below start';
+  const fill = p == null ? 0 : Math.max(0, Math.min(1, p)) * 100;
+  const inp = G.k.on + ' of ' + G.acts + ' actions on pace' + (G.k.red ? ' · <span class="neg">' + G.k.red + ' not started</span>' : '') + (G.k.lag ? ' · <span style="color:var(--warn)">' + G.k.lag + ' behind</span>' : '');
+  ih += '<div style="background:var(--panel2);border:1px solid var(--line);border-top:3px solid ' + CCOL[G.c] + ';border-radius:10px;padding:12px 14px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:baseline"><b>' + G.c + ' batch</b><span class="dim small">' + G.n + ' stores</span></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><div><div style="font-size:26px;font-weight:600;color:' + col + '">' + fmt(G.c, v) + '</div>'
+    + '<div class="dim small">' + (G.now ? (G.c === 'NPS' ? G.now.den + ' replies' : G.c === 'UPT' ? G.now.den + ' bills' : G.c === 'Conversion' ? Math.round(G.now.den) + ' new walk-ins' : 'base ' + G.now.den.toLocaleString('en-IN')) : (G.c === 'NPS' ? 'no December survey replies yet' : '')) + '</div></div>'
+    + '<div style="text-align:right">' + spark(G.trend, G.step, CCOL[G.c]) + '<div class="dim small">daily trend</div></div></div>'
+    + '<div class="track" style="margin:10px 0 4px"><div class="fill" style="width:' + fill + '%;background:' + col + '"></div><div class="mark" style="left:calc(100% - 2px)"></div></div>'
+    + '<div style="display:flex;justify-content:space-between" class="small"><span class="dim">start ' + fmt(G.c, G.start) + '</span><b style="color:' + col + '">' + lab + '</b><span class="dim">' + (jan ? 'Jan' : 'Dec') + ' ' + fmt(G.c, G.step) + (jan ? '' : ' · Jan ' + fmt(G.c, G.janT)) + '</span></div>'
+    + '<div class="small" style="margin-top:8px;line-height:1.6">Stores: <span class="pos">' + G.atStep + ' at step</span> · <span style="color:var(--warn)">' + G.improving + ' improving</span> · <span class="neg">' + G.below + ' below</span>'
+    + '<br>Inputs: ' + inp + '</div></div>';
+});
+ih += '</div></div>';
 BATCH.forEach(b => {
   const outc = b.stores.map(s => stepRow[key(s, b.c)] || {});
   const atStep = outc.filter(r => r.st === 'on').length, noData = outc.filter(r => r.now == null).length;
