@@ -118,7 +118,7 @@ const rowsAll = D.targets.map(t => {
     if (m.value >= tgt) { st = 'on'; lab = t.hold ? '🏆 Already above target' : '🏆 On track'; }
     else if (t.hold) { st = 'below'; lab = '⚠️ Slipping below target'; }
     else if (m.value > t.base) { st = 'imp'; lab = '📈 Improving'; }
-    else { st = 'below'; lab = '💪 Below start'; }
+    else { st = 'below'; lab = '💪 Below Sep–Nov level'; }
   }
   const trend = dates.map(d => { const x = (D.history[d] || []).find(r => r.store === t.store && r.cohort === t.cohort); return x ? x.value : null; });
   return Object.assign({}, t, {now: m.value, based: m.based, tgt, exp, earned, st, lab, trend});
@@ -262,13 +262,13 @@ const GROUP = BATCH.map(b => {
     atStep: outc.filter(r => r.st === 'on').length, improving: outc.filter(r => r.st === 'imp').length, below: outc.filter(r => r.st === 'below').length};
 });
 ih += '<div class="card"><h2>Cohort progress as a group<span>each batch’s stores pooled · month to date through ' + esc(D.asof) + '</span></h2>'
-  + '<div class="explain">Now = the batch’s stores added together (all units ÷ all bills, all new sales ÷ all new walk-ins, all repeat customers ÷ the combined base, all survey replies). Start and ' + (jan ? 'January target' : 'December step') + ' are the store figures weighted by each store’s Sep–Nov volume; stores already above target count at their own start, so the step is the lift the other stores must deliver. The bar runs from start (left) to the ' + (jan ? 'target' : 'step') + ' (tick).</div>'
+  + '<div class="explain">Now = the batch’s stores added together (all units ÷ all bills, all new sales ÷ all new walk-ins, all repeat customers ÷ the combined base, all survey replies). <b>Sep–Nov level</b> = where these stores were before Elevate (Sep–Nov average). <b>' + (jan ? 'January' : 'December') + ' target</b> = ' + (jan ? 'the final target from the Elevate Action plan' : 'halfway from the Sep–Nov level to the January target') + '. Both are the store figures weighted by each store’s Sep–Nov volume, so bigger stores count for more; stores already above their target count at their Sep–Nov level. The bar runs from the Sep–Nov level (left) to the ' + (jan ? 'January' : 'December') + ' target (tick).</div>'
   + '<div class="body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">';
 GROUP.forEach(G => {
   const v = G.now ? G.now.v : null, span = G.step - G.start;
   const p = v == null || Math.abs(span) < 1e-9 ? null : (v - G.start) / span;
   const col = p == null ? 'var(--text-mute)' : p >= 1 ? 'var(--good)' : p > 0 ? 'var(--warn)' : 'var(--bad)';
-  const lab = v == null ? 'No data yet' : p == null ? (v >= G.step ? 'Holding' : 'Slipping') : p >= 1 ? 'At the step' : p > 0 ? Math.round(p * 100) + '% of the way' : 'Below start';
+  const lab = v == null ? 'No data yet' : p == null ? (v >= G.step ? 'Holding' : 'Slipping') : p >= 1 ? 'At ' + (jan ? 'Jan' : 'Dec') + ' target' : p > 0 ? Math.round(p * 100) + '% of the way' : 'Below Sep–Nov level';
   const fill = p == null ? 0 : Math.max(0, Math.min(1, p)) * 100;
   const inp = G.k.on + ' of ' + G.acts + ' actions on pace' + (G.k.red ? ' · <span class="neg">' + G.k.red + ' not started</span>' : '') + (G.k.lag ? ' · <span style="color:var(--warn)">' + G.k.lag + ' behind</span>' : '');
   ih += '<div style="background:var(--panel2);border:1px solid var(--line);border-top:3px solid ' + CCOL[G.c] + ';border-radius:10px;padding:12px 14px">'
@@ -277,15 +277,15 @@ GROUP.forEach(G => {
     + '<div class="dim small">' + (G.now ? (G.c === 'NPS' ? G.now.den + ' replies' : G.c === 'UPT' ? G.now.den + ' bills' : G.c === 'Conversion' ? Math.round(G.now.den) + ' new walk-ins' : 'base ' + G.now.den.toLocaleString('en-IN')) : (G.c === 'NPS' ? 'no December survey replies yet' : '')) + '</div></div>'
     + '<div style="text-align:right">' + spark(G.trend, G.step, CCOL[G.c]) + '<div class="dim small">daily trend</div></div></div>'
     + '<div class="track" style="margin:10px 0 4px"><div class="fill" style="width:' + fill + '%;background:' + col + '"></div><div class="mark" style="left:calc(100% - 2px)"></div></div>'
-    + '<div style="display:flex;justify-content:space-between" class="small"><span class="dim">start ' + fmt(G.c, G.start) + '</span><b style="color:' + col + '">' + lab + '</b><span class="dim">' + (jan ? 'Jan' : 'Dec') + ' ' + fmt(G.c, G.step) + (jan ? '' : ' · Jan ' + fmt(G.c, G.janT)) + '</span></div>'
-    + '<div class="small" style="margin-top:8px;line-height:1.6">Stores: <span class="pos">' + G.atStep + ' at step</span> · <span style="color:var(--warn)">' + G.improving + ' improving</span> · <span class="neg">' + G.below + ' below</span>'
+    + '<div style="display:flex;justify-content:space-between" class="small"><span class="dim">Sep–Nov ' + fmt(G.c, G.start) + '</span><b style="color:' + col + '">' + lab + '</b><span class="dim">' + (jan ? 'Jan target ' : 'Dec target ') + fmt(G.c, G.step) + (jan ? '' : ' · Jan ' + fmt(G.c, G.janT)) + '</span></div>'
+    + '<div class="small" style="margin-top:8px;line-height:1.6">Stores: <span class="pos">' + G.atStep + ' at ' + (jan ? 'Jan' : 'Dec') + ' target</span> · <span style="color:var(--warn)">' + G.improving + ' improving</span> · <span class="neg">' + G.below + ' below Sep–Nov</span>'
     + '<br>Inputs: ' + inp + '</div></div>';
 });
 ih += '</div></div>';
 BATCH.forEach(b => {
   const outc = b.stores.map(s => stepRow[key(s, b.c)] || {});
   const atStep = outc.filter(r => r.st === 'on').length, noData = outc.filter(r => r.now == null).length;
-  ih += '<div class="card"><h2><span style="font-size:14px;color:var(--text);font-weight:600"><span class="dot" style="background:' + CCOL[b.c] + '"></span>' + b.c + ' batch · ' + b.stores.length + ' stores</span><span>' + esc(b.owners) + ' · result: ' + (noData === b.stores.length ? 'no ' + D.month.slice(0, 7) + ' data yet' : atStep + ' of ' + b.stores.length + ' at their ' + (jan ? 'Jan target' : 'Dec step')) + '</span></h2>';
+  ih += '<div class="card"><h2><span style="font-size:14px;color:var(--text);font-weight:600"><span class="dot" style="background:' + CCOL[b.c] + '"></span>' + b.c + ' batch · ' + b.stores.length + ' stores</span><span>' + esc(b.owners) + ' · result: ' + (noData === b.stores.length ? 'no ' + D.month.slice(0, 7) + ' data yet' : atStep + ' of ' + b.stores.length + ' at their ' + (jan ? 'January' : 'December') + ' target') + '</span></h2>';
   ih += '<div class="scroll"><table><tr><th>Action</th><th>Owner</th><th>Should be</th><th>Stores</th><th>Status</th></tr>';
   b.acts.forEach((a, i) => { const k = b.sum[i].k;
     ih += '<tr><td style="white-space:normal;min-width:240px">' + esc(a.label) + '</td><td style="text-align:left">' + esc(a.owner) + '</td><td class="dim" style="white-space:normal">' + esc(a.norm) + '</td><td>'
@@ -293,7 +293,7 @@ BATCH.forEach(b => {
       + '</td><td>' + chip(b.sum[i].st) + '</td></tr>'; });
   ih += '</table></div>';
   // store grid
-  ih += '<div class="scroll" style="border-top:1px solid var(--line)"><table class="fit"><tr><th>Store</th>' + b.acts.map((a, i) => '<th style="text-align:center">' + (i + 1) + '. ' + esc(a.short || a.label) + '</th>').join('') + '<th>Result now vs ' + (jan ? 'Jan target' : 'Dec step') + '</th></tr>';
+  ih += '<div class="scroll" style="border-top:1px solid var(--line)"><table class="fit"><tr><th>Store</th>' + b.acts.map((a, i) => '<th style="text-align:center">' + (i + 1) + '. ' + esc(a.short || a.label) + '</th>').join('') + '<th>Result now vs ' + (jan ? 'January' : 'December') + ' target</th></tr>';
   b.stores.forEach((s, j) => { const r = stepRow[key(s, b.c)] || {};
     ih += '<tr><td>' + esc(s) + '</td>' + b.cells.map(cs => { const x = cs[j]; return '<td style="text-align:center">' + chip(x.st, esc(x.txt)) + '</td>'; }).join('')
       + '<td>' + (r.now == null ? '<span class="dim">no data yet</span>' : '<b>' + fmt(b.c, r.now) + '</b> <span class="dim">vs ' + fmt(b.c, r.tgt) + '</span> <span class="chip ' + r.st + '">' + r.lab + '</span>') + '</td></tr>'; });
@@ -306,7 +306,7 @@ h += '<div class="tiles">'
   + '<div class="tile hero"><div class="k">Revenue earned so far</div><div class="v ' + (E >= X ? 'pos' : E < 0 ? 'neg' : '') + '">' + L(E) + '</div><div class="n">vs ' + L(X) + ' expected by today · plan ' + L(planDec + planJan) + ' over 60 days</div></div>'
   + '<div class="tile"><div class="k">December plan</div><div class="v">' + L(planDec) + '</div><div class="n">January plan ' + L(planJan) + '</div></div>'
   + '<div class="tile"><div class="k">On track</div><div class="v pos">' + cnt('on') + '<span class="dim" style="font-size:16px"> / ' + rowsAll.length + '</span></div><div class="n">store targets</div></div>'
-  + '<div class="tile"><div class="k">Below start</div><div class="v ' + (cnt('below') ? 'neg' : '') + '">' + cnt('below') + '</div><div class="n">' + cnt('imp') + ' improving</div></div>'
+  + '<div class="tile"><div class="k">Below Sep–Nov level</div><div class="v ' + (cnt('below') ? 'neg' : '') + '">' + cnt('below') + '</div><div class="n">' + cnt('imp') + ' improving</div></div>'
   + '<div class="tile"><div class="k">Actions on pace</div><div class="v ' + (cntA.on * 2 < totA ? 'neg' : '') + '">' + cntA.on + '<span class="dim" style="font-size:16px"> / ' + totA + '</span></div><div class="n">' + cntA.red + ' not started · ' + cntA.lag + ' behind</div></div>'
   + '</div>';
 
@@ -336,7 +336,7 @@ else { h += '<div class="body">'; const mx = Math.max(...sl.map(s => s.revenue /
 h += '</div>';
 
 // cohort scoreboard
-h += '<div class="card"><h2>Cohort scoreboard<span>targets from the Elevate Action plan · ' + (jan ? 'January target now' : 'December step now') + '</span></h2><div class="tabs" id="tabs"></div><div id="board"></div></div>';
+h += '<div class="card"><h2>Cohort scoreboard<span>targets from the Elevate Action plan · ' + (jan ? 'January target now' : 'December target now') + '</span></h2><div class="tabs" id="tabs"></div><div id="board"></div></div>';
 
 // store calling (Superfone)
 const ltrSet = new Set(D.targets.filter(t => t.cohort === 'LTR').map(t => t.store));
@@ -357,7 +357,7 @@ else {
 h += '</div>';
 
 // red flags
-const flags = rowsAll.filter(r => r.st === 'below').map(r => '<li><b>' + esc(r.store) + '</b> · ' + r.cohort + ': ' + fmt(r.cohort, r.now) + ' vs target ' + fmt(r.cohort, r.tgt) + ' (started at ' + fmt(r.cohort, r.base) + ')' + (r.hold ? ' — was above target, now slipping' : '') + '</li>');
+const flags = rowsAll.filter(r => r.st === 'below').map(r => '<li><b>' + esc(r.store) + '</b> · ' + r.cohort + ': ' + fmt(r.cohort, r.now) + ' vs target ' + fmt(r.cohort, r.tgt) + ' (Sep–Nov level ' + fmt(r.cohort, r.base) + ')' + (r.hold ? ' — was above target, now slipping' : '') + '</li>');
 if (eff) Object.keys(eff).forEach(s => { if (eff[s] && eff[s].rca_overdue) flags.push('<li><b>' + esc(s) + '</b> · ' + eff[s].rca_overdue + ' detractor RCA(s) open more than 2 days</li>'); });
 callRows.filter(r => r.ltr && r.sales_list && r.sales_called / r.sales_list < callPace * .5).forEach(r => flags.push('<li><b>' + esc(r.store) + '</b> · LTR: repeat calling at ' + (r.sales_called || 0) + ' of ' + r.sales_list + ' list customers (' + (r.sales_called / r.sales_list * 100).toFixed(1) + '% vs ~' + Math.round(callPace * 100) + '% expected)</li>'));
 h += '<div class="card"><h2>Red flags<span>' + flags.length + '</span></h2>' + (flags.length ? '<ul class="flags">' + flags.join('') + '</ul>' : '<div class="explain" style="padding-bottom:12px">None today.</div>') + '</div>';
@@ -383,7 +383,7 @@ function progress(r){
   const p = (r.now - r.base) / (r.tgt - r.base), w = Math.max(0, Math.min(1, p)) * 100;
   const col = p >= 1 ? 'var(--good)' : p > 0 ? 'var(--warn)' : 'var(--bad)';
   return '<div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="track" style="width:64px"><div class="fill" style="width:' + w + '%;background:' + col + '"></div></div>'
-    + '<span style="min-width:44px;text-align:right" class="' + (p < 0 ? 'neg' : '') + '">' + (p < 0 ? 'below start' : p >= 1 ? 'target hit' : Math.round(p * 100) + '%') + '</span></div>';
+    + '<span style="min-width:44px;text-align:right" class="' + (p < 0 ? 'neg' : '') + '">' + (p < 0 ? 'below Sep–Nov' : p >= 1 ? 'target hit' : Math.round(p * 100) + '%') + '</span></div>';
 }
 const rankScore = r => r.now == null ? -Infinity : (r.now - r.tgt) / (Math.abs(r.tgt) || 1);
 const SHOT = new URLSearchParams(location.search).get('lever');  // ?lever=LTR -> screenshot view (WhatsApp group post)
@@ -394,9 +394,9 @@ function board(){
   const rs = rowsAll.filter(r => r.cohort === cur).sort((a, b) => rankScore(b) - rankScore(a));
   const lastMonth = cur === 'NPS' && rs.every(r => r.now == null);
   const tl = jan ? 'Jan' : 'Dec';
-  let t = '<div class="explain" style="padding-bottom:8px">' + howNow[cur] + ' Ranked best to worst on how far each store is above or below its ' + tl + ' target (data through ' + esc(D.asof) + ', re-ranked every day). Progress = how far it has moved from its Sep–Nov start towards that target.' + (rs.some(r => r.hold) ? ' “Already above target” = the store was at or above this target before Elevate started (Sep–Nov average), so the job is to stay there; it earns nothing on this page and is flagged only if it slips below.' : '')
-    + (lastMonth ? ' <b>No December survey replies yet</b> (survey sheet: ' + esc(D.nps_stamp || 'not refreshed') + '); “Nov” under the start shows where each store finished last month.' : '') + '</div>';
-  t += '<table class="fit"><tr><th>#</th><th>Store</th><th>Now</th><th>Gap to ' + tl + ' target</th><th class="s-hide">Progress from start</th><th class="xs-hide">Start → ' + tl + ' → ' + (jan ? '' : 'Jan') + '</th><th>Status</th>' + (cur !== 'NPS' ? '<th class="xs-hide">Earned</th>' : '') + '</tr>';
+  let t = '<div class="explain" style="padding-bottom:8px">' + howNow[cur] + ' Ranked best to worst on how far each store is above or below its ' + tl + ' target (data through ' + esc(D.asof) + ', re-ranked every day). Progress = how far it has moved from its Sep–Nov level towards that target.' + (rs.some(r => r.hold) ? ' “Already above target” = the store was at or above this target before Elevate started (Sep–Nov average), so the job is to stay there; it earns nothing on this page and is flagged only if it slips below.' : '')
+    + (lastMonth ? ' <b>No December survey replies yet</b> (survey sheet: ' + esc(D.nps_stamp || 'not refreshed') + '); “Nov” under the Sep–Nov level shows where each store finished last month.' : '') + '</div>';
+  t += '<table class="fit"><tr><th>#</th><th>Store</th><th>Now</th><th>Gap to ' + tl + ' target</th><th class="s-hide">Progress from Sep–Nov</th><th class="xs-hide">Sep–Nov → ' + tl + ' → ' + (jan ? '' : 'Jan') + '</th><th>Status</th>' + (cur !== 'NPS' ? '<th class="xs-hide">Earned</th>' : '') + '</tr>';
   rs.forEach((r, i) => {
     const gap = r.now == null ? null : r.now - r.tgt;
     const nov = (r.months || {})['2026-11'];
@@ -464,7 +464,7 @@ if (SHOT && COH.includes(SHOT)) {
   document.querySelector('.head h1').textContent = 'Project Elevate · ' + SHOT;
   const short = {LTR: 'Now = repeat customers so far this month, projected to month end, ÷ customer base.', UPT: 'Now = units ÷ bills this month.',
     Conversion: 'Now = new-customer bills ÷ new walk-ins this month.', NPS: 'Now = NPS from this month’s survey replies.'};
-  const ex = keep.querySelector('.explain'); if (ex) ex.innerHTML = short[SHOT] + ' Ranked best to worst against the ' + (jan ? 'January' : 'December') + ' target. 🏆 on track · 📈 improving · 💪 below where the store started.';
+  const ex = keep.querySelector('.explain'); if (ex) ex.innerHTML = short[SHOT] + ' Ranked best to worst against the ' + (jan ? 'January' : 'December') + ' target. 🏆 on track · 📈 improving · 💪 below its Sep–Nov level.';
   const done = document.createElement('div'); done.id = 'shot-ready'; app.appendChild(done);
 }
 })();
