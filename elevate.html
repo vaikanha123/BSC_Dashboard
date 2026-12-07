@@ -65,6 +65,11 @@
   ul.flags{margin:0;padding:0 14px 6px 32px;font-size:12.5px;line-height:1.7;}
   .foot{font-size:11.5px;color:var(--text-mute);line-height:1.55;margin-top:8px;}
   svg.spark{vertical-align:middle;}
+  .filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;position:sticky;top:0;z-index:5;}
+  .filters label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);display:flex;align-items:center;gap:8px;}
+  .filters select{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:13px;text-transform:none;letter-spacing:0;min-width:160px;}
+  .filters button{margin-left:auto;background:none;border:1px solid var(--line2);color:var(--text-dim);border-radius:999px;padding:5px 12px;font-family:inherit;font-size:12px;cursor:pointer;}
+  .filters select option:disabled{color:var(--text-mute);}
   body.shot{padding:0;background:var(--ink);} body.shot .wrap{max-width:none;} body.shot .dash{border:none;border-radius:0;} body.shot .card{margin-bottom:0;} body.shot table.fit td .small{max-width:none;white-space:nowrap;}
   table.fit th{white-space:normal;vertical-align:bottom;line-height:1.25;}
   table.fit td,table.fit th{padding:8px 7px;}
@@ -150,6 +155,10 @@ let h = '';
 h += '<div class="head"><div><div class="eyebrow">Project Elevate · COE · Dec 1 to Jan 31</div><h1>Live tracker</h1>'
   + '<div class="sub">Month to date as of <b>' + esc(D.asof) + '</b> (day ' + D.days_elapsed + ' of ' + D.days_in_month + ') · refreshed daily around noon · generated ' + esc(D.generated) + '</div></div>'
   + '<div class="links"><a href="' + D.links.plan + '" target="_blank" rel="noopener">Plan</a><a href="' + D.links.tracker + '" target="_blank" rel="noopener">Tracker sheet</a></div></div>';
+const ALLSTORES = [...new Set(D.targets.map(t => t.store))].sort();
+h += '<div class="filters" id="filters"><label>Batch<select id="fBatch"><option value="All">All batches</option>' + COH.map(c => '<option>' + c + '</option>').join('') + '</select></label>'
+  + '<label>Store<select id="fStore"><option value="All">All 12 stores</option>' + ALLSTORES.map(x => '<option>' + esc(x) + '</option>').join('') + '</select></label>'
+  + '<span class="dim small" id="fNote"></span><button id="fReset" type="button">Clear</button></div>';
 if (!D.live) h += '<div class="banner"><b>Preview.</b> Tracking starts with December sales. The figures below are ' + esc(D.asof.slice(0,7)) + ' month-to-date, shown only so the page can be checked; they are not saved.</div>';
 // ---------------- inputs: is the work happening? ----------------
 // status: on = done / on pace, lag = started but behind, red = not started or far behind, wait = not due yet, na = no data source
@@ -236,7 +245,8 @@ if (stuck.length) {
     const why = x.st === 'na' ? 'nothing records it yet' : x.k.red === x.n ? 'not started at any of the ' + x.n + ' stores'
       : [ns.length ? 'not started at ' + ns.map(esc).join(', ') : '', bh.length ? 'behind at ' + bh.map(c => esc(c.s) + (c.d ? ' (' + c.n + ' vs ' + c.d + ' due)' : '')).join(', ') : ''].filter(Boolean).join('; ');
     const tx = x.cs.find(c => c.txt === 'date not fixed') ? ' (dates still TBD)' : '';
-    ih += '<li><span class="dot" style="background:' + CCOL[x.b] + '"></span><b>' + x.b + '</b> · ' + esc(x.a.label) + ' <span class="dim">(' + esc(x.a.owner) + ')</span>: ' + why + tx + '</li>'; });
+    const fsx = x.st === 'na' || x.k.red === x.n ? x.cs.map(c => c.s) : bad;
+    ih += '<li data-fb="' + x.b + '" data-fs="' + esc('|' + fsx.join('|') + '|') + '"><span class="dot" style="background:' + CCOL[x.b] + '"></span><b>' + x.b + '</b> · ' + esc(x.a.label) + ' <span class="dim">(' + esc(x.a.owner) + ')</span>: ' + why + tx + '</li>'; });
   ih += '</ul></div>';
 }
 ih += '</div>';
@@ -271,7 +281,7 @@ GROUP.forEach(G => {
   const lab = v == null ? 'No data yet' : p == null ? (v >= G.step ? 'Holding' : 'Slipping') : p >= 1 ? 'At ' + (jan ? 'Jan' : 'Dec') + ' target' : p > 0 ? Math.round(p * 100) + '% of the way' : 'Below Sep–Nov level';
   const fill = p == null ? 0 : Math.max(0, Math.min(1, p)) * 100;
   const inp = G.k.on + ' of ' + G.acts + ' actions on pace' + (G.k.red ? ' · <span class="neg">' + G.k.red + ' not started</span>' : '') + (G.k.lag ? ' · <span style="color:var(--warn)">' + G.k.lag + ' behind</span>' : '');
-  ih += '<div style="background:var(--panel2);border:1px solid var(--line);border-top:3px solid ' + CCOL[G.c] + ';border-radius:10px;padding:12px 14px">'
+  ih += '<div data-fb="' + G.c + '" data-fs="' + esc('|' + BATCH.find(b => b.c === G.c).stores.join('|') + '|') + '" style="background:var(--panel2);border:1px solid var(--line);border-top:3px solid ' + CCOL[G.c] + ';border-radius:10px;padding:12px 14px">'
     + '<div style="display:flex;justify-content:space-between;align-items:baseline"><b>' + G.c + ' batch</b><span class="dim small">' + G.n + ' stores</span></div>'
     + '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><div><div style="font-size:26px;font-weight:600;color:' + col + '">' + fmt(G.c, v) + '</div>'
     + '<div class="dim small">' + (G.now ? (G.c === 'NPS' ? G.now.den + ' replies' : G.c === 'UPT' ? G.now.den + ' bills' : G.c === 'Conversion' ? Math.round(G.now.den) + ' new walk-ins' : 'base ' + G.now.den.toLocaleString('en-IN')) : (G.c === 'NPS' ? 'no December survey replies yet' : '')) + '</div></div>'
@@ -285,7 +295,7 @@ ih += '</div></div>';
 BATCH.forEach(b => {
   const outc = b.stores.map(s => stepRow[key(s, b.c)] || {});
   const atStep = outc.filter(r => r.st === 'on').length, noData = outc.filter(r => r.now == null).length;
-  ih += '<div class="card"><h2><span style="font-size:14px;color:var(--text);font-weight:600"><span class="dot" style="background:' + CCOL[b.c] + '"></span>' + b.c + ' batch · ' + b.stores.length + ' stores</span><span>' + esc(b.owners) + ' · result: ' + (noData === b.stores.length ? 'no ' + D.month.slice(0, 7) + ' data yet' : atStep + ' of ' + b.stores.length + ' at their ' + (jan ? 'January' : 'December') + ' target') + '</span></h2>';
+  ih += '<div class="card" data-fb="' + b.c + '" data-fs="' + esc('|' + b.stores.join('|') + '|') + '"><h2><span style="font-size:14px;color:var(--text);font-weight:600"><span class="dot" style="background:' + CCOL[b.c] + '"></span>' + b.c + ' batch · ' + b.stores.length + ' stores</span><span>' + esc(b.owners) + ' · result: ' + (noData === b.stores.length ? 'no ' + D.month.slice(0, 7) + ' data yet' : atStep + ' of ' + b.stores.length + ' at their ' + (jan ? 'January' : 'December') + ' target') + '</span></h2>';
   ih += '<div class="scroll"><table><tr><th>Action</th><th>Owner</th><th>Should be</th><th>Stores</th><th>Status</th></tr>';
   b.acts.forEach((a, i) => { const k = b.sum[i].k;
     ih += '<tr><td style="white-space:normal;min-width:240px">' + esc(a.label) + '</td><td style="text-align:left">' + esc(a.owner) + '</td><td class="dim" style="white-space:normal">' + esc(a.norm) + '</td><td>'
@@ -295,7 +305,7 @@ BATCH.forEach(b => {
   // store grid
   ih += '<div class="scroll" style="border-top:1px solid var(--line)"><table class="fit"><tr><th>Store</th>' + b.acts.map((a, i) => '<th style="text-align:center">' + (i + 1) + '. ' + esc(a.short || a.label) + '</th>').join('') + '<th>Result now vs ' + (jan ? 'January' : 'December') + ' target</th></tr>';
   b.stores.forEach((s, j) => { const r = stepRow[key(s, b.c)] || {};
-    ih += '<tr><td>' + esc(s) + '</td>' + b.cells.map(cs => { const x = cs[j]; return '<td style="text-align:center">' + chip(x.st, esc(x.txt)) + '</td>'; }).join('')
+    ih += '<tr data-fs="|' + esc(s) + '|"><td>' + esc(s) + '</td>' + b.cells.map(cs => { const x = cs[j]; return '<td style="text-align:center">' + chip(x.st, esc(x.txt)) + '</td>'; }).join('')
       + '<td>' + (r.now == null ? '<span class="dim">no data yet</span>' : '<b>' + fmt(b.c, r.now) + '</b> <span class="dim">vs ' + fmt(b.c, r.tgt) + '</span> <span class="chip ' + r.st + '">' + r.lab + '</span>') + '</td></tr>'; });
   ih += '</table></div></div>';
 });
@@ -351,15 +361,15 @@ else {
     const ach = r.sales_list ? r.sales_called / r.sales_list : null, p = ach == null ? null : ach / callPace;
     const cls = p == null ? '' : p >= 1 ? 'pos' : p >= .5 ? '' : 'neg';
     const cb = r.missed ? r.called_back / r.missed : null;
-    h += '<tr><td>' + (r.ltr ? '<span class="dot" style="background:var(--ltr)"></span>' : '') + esc(r.store) + '</td><td><b>' + (r.sales_called || 0) + '</b></td><td>' + (r.sales_list || 0) + '</td><td class="' + cls + '">' + (ach == null ? '—' : (ach * 100).toFixed(1) + '%') + '</td><td class="' + cls + '">' + (p == null ? '—' : Math.round(p * 100) + '%') + '</td><td>' + (r.outgoing || 0) + '</td><td>' + pc(r.answered || 0, r.outgoing) + '</td><td>' + (r.missed || 0) + '</td><td class="' + (cb != null && cb < .5 ? 'neg' : '') + '">' + pc(r.called_back || 0, r.missed) + '</td></tr>'; });
+    h += '<tr data-fs="|' + esc(r.store) + '|"><td>' + (r.ltr ? '<span class="dot" style="background:var(--ltr)"></span>' : '') + esc(r.store) + '</td><td><b>' + (r.sales_called || 0) + '</b></td><td>' + (r.sales_list || 0) + '</td><td class="' + cls + '">' + (ach == null ? '—' : (ach * 100).toFixed(1) + '%') + '</td><td class="' + cls + '">' + (p == null ? '—' : Math.round(p * 100) + '%') + '</td><td>' + (r.outgoing || 0) + '</td><td>' + pc(r.answered || 0, r.outgoing) + '</td><td>' + (r.missed || 0) + '</td><td class="' + (cb != null && cb < .5 ? 'neg' : '') + '">' + pc(r.called_back || 0, r.missed) + '</td></tr>'; });
   if (CL.network) { const n = CL.network; h += '<tr><td class="dim">All stores (network)</td><td class="dim">' + n.sales_called + '</td><td class="dim">' + n.sales_list + '</td><td class="dim">' + pc(n.sales_called, n.sales_list) + '</td><td class="dim">' + (n.sales_list ? Math.round(n.sales_called / n.sales_list / callPace * 100) + '%' : '—') + '</td><td class="dim">' + n.outgoing + '</td><td class="dim">' + pc(n.answered, n.outgoing) + '</td><td class="dim">' + n.missed + '</td><td class="dim">' + pc(n.called_back, n.missed) + '</td></tr>'; }
   h += '</table></div><div class="foot">“vs pace” = share of the list reached ÷ share of the month gone; 100% means on pace. Callback below 50% in red.</div>'; }
 h += '</div>';
 
 // red flags
-const flags = rowsAll.filter(r => r.st === 'below').map(r => '<li><b>' + esc(r.store) + '</b> · ' + r.cohort + ': ' + fmt(r.cohort, r.now) + ' vs target ' + fmt(r.cohort, r.tgt) + ' (Sep–Nov level ' + fmt(r.cohort, r.base) + ')' + (r.hold ? ' — was above target, now slipping' : '') + '</li>');
-if (eff) Object.keys(eff).forEach(s => { if (eff[s] && eff[s].rca_overdue) flags.push('<li><b>' + esc(s) + '</b> · ' + eff[s].rca_overdue + ' detractor RCA(s) open more than 2 days</li>'); });
-callRows.filter(r => r.ltr && r.sales_list && r.sales_called / r.sales_list < callPace * .5).forEach(r => flags.push('<li><b>' + esc(r.store) + '</b> · LTR: repeat calling at ' + (r.sales_called || 0) + ' of ' + r.sales_list + ' list customers (' + (r.sales_called / r.sales_list * 100).toFixed(1) + '% vs ~' + Math.round(callPace * 100) + '% expected)</li>'));
+const flags = rowsAll.filter(r => r.st === 'below').map(r => '<li data-fb="' + r.cohort + '" data-fs="|' + esc(r.store) + '|"><b>' + esc(r.store) + '</b> · ' + r.cohort + ': ' + fmt(r.cohort, r.now) + ' vs target ' + fmt(r.cohort, r.tgt) + ' (Sep–Nov level ' + fmt(r.cohort, r.base) + ')' + (r.hold ? ' — was above target, now slipping' : '') + '</li>');
+if (eff) Object.keys(eff).forEach(s => { if (eff[s] && eff[s].rca_overdue) flags.push('<li data-fb="NPS" data-fs="|' + esc(s) + '|"><b>' + esc(s) + '</b> · ' + eff[s].rca_overdue + ' detractor RCA(s) open more than 2 days</li>'); });
+callRows.filter(r => r.ltr && r.sales_list && r.sales_called / r.sales_list < callPace * .5).forEach(r => flags.push('<li data-fb="LTR" data-fs="|' + esc(r.store) + '|"><b>' + esc(r.store) + '</b> · LTR: repeat calling at ' + (r.sales_called || 0) + ' of ' + r.sales_list + ' list customers (' + (r.sales_called / r.sales_list * 100).toFixed(1) + '% vs ~' + Math.round(callPace * 100) + '% expected)</li>'));
 h += '<div class="card"><h2>Red flags<span>' + flags.length + '</span></h2>' + (flags.length ? '<ul class="flags">' + flags.join('') + '</ul>' : '<div class="explain" style="padding-bottom:12px">None today.</div>') + '</div>';
 
 h += '<div class="foot">Sources: Shopify sales export (UPT, conversion, repeat customers, store sales), HO’s footfall sheet (new walk-ins), WhatsApp NPS survey (' + esc(D.nps_stamp || '') + '), Store Pulse LTR base, Project Elevate Tracker sheet (Rashmita’s calls, RCAs, Uzma’s audits, Martin’s training log), Superfone calling dashboard (store calling). LTR is projected to month end. Early in a month the month-to-date figures move a lot, so read the first week with care.</div>';
@@ -400,7 +410,7 @@ function board(){
   rs.forEach((r, i) => {
     const gap = r.now == null ? null : r.now - r.tgt;
     const nov = (r.months || {})['2026-11'];
-    t += '<tr title="' + esc(r.based || '') + '"><td class="dim">' + (r.now == null ? '–' : i + 1) + '</td><td class="wrap">' + esc(r.store) + '' + '</td>'
+    t += '<tr data-fs="|' + esc(r.store) + '|" title="' + esc(r.based || '') + '"><td class="dim">' + (r.now == null ? '–' : i + 1) + '</td><td class="wrap">' + esc(r.store) + '' + '</td>'
       + '<td><b style="font-size:14px">' + fmt(cur, r.now) + '</b>' + (r.based ? '<div class="dim small">' + esc(r.based.replace(/ \(x[\d.]+ to month end\)/, ', projected')) + '</div>' : '') + '</td>'
       + '<td class="' + (gap == null ? 'dim' : gap >= 0 ? 'pos' : 'neg') + '"><b>' + gapFmt(cur, gap) + '</b><div class="dim small">target ' + fmt(cur, r.tgt) + '</div></td>'
       + '<td class="s-hide">' + progress(r) + '</td>'
@@ -408,6 +418,7 @@ function board(){
       + '<td><span class="chip ' + r.st + '">' + r.lab + '</span></td>'
       + (cur !== 'NPS' ? '<td class="xs-hide ' + (r.earned < 0 ? 'neg' : '') + '">' + L(r.earned) + '</td>' : '') + '</tr>'; });
   document.getElementById('board').innerHTML = t + '</table>';
+  if (window.__elevFilter) window.__elevFilter(true);
 }
 board();
 
@@ -453,6 +464,41 @@ if (SV && SV.rows && SV.rows.length) {
   anchor.after(card);
   stylistsRender();
 }
+// ---------------- dropdown filters (batch, store); kept in the URL hash so a view can be shared
+(function(){
+  const fB = document.getElementById('fBatch'), fS = document.getElementById('fStore'), note = document.getElementById('fNote');
+  if (!fB) return;
+  const inB = {}; D.targets.forEach(t => (inB[t.cohort] = inB[t.cohort] || new Set()).add(t.store));
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('batch') && COH.includes(hp.get('batch'))) fB.value = hp.get('batch');
+  if (hp.get('store') && ALLSTORES.includes(hp.get('store'))) fS.value = hp.get('store');
+  function apply(fromBoard){
+    const b = fB.value, st = fS.value;
+    // a store narrows the batch list to the batches it is in
+    [...fB.options].forEach(o => o.disabled = o.value !== 'All' && st !== 'All' && !inB[o.value].has(st));
+    if (fB.selectedOptions[0] && fB.selectedOptions[0].disabled) fB.value = 'All';
+    if (!fromBoard && fB.value !== 'All' && typeof board === 'function' && cur !== fB.value) { cur = fB.value; board(); }
+    document.querySelectorAll('[data-fb],[data-fs]').forEach(el => {
+      const okB = fB.value === 'All' || !el.dataset.fb || el.dataset.fb === fB.value;
+      const okS = st === 'All' || !el.dataset.fs || el.dataset.fs.includes('|' + st + '|');
+      el.style.display = okB && okS ? '' : 'none';
+    });
+    const ul = document.querySelector('ul.flags'); if (ul) { let m = document.getElementById('fEmpty');
+      const any = [...ul.children].some(li => li.id !== 'fEmpty' && li.style.display !== 'none');
+      if (!any && !m) { m = document.createElement('li'); m.id = 'fEmpty'; m.className = 'dim'; m.textContent = 'Nothing stuck for this selection.'; ul.appendChild(m); }
+      if (any && m) m.remove(); }
+    if (!fromBoard && st !== 'All') { const sb = [...document.querySelectorAll('#stabs button')].find(x => x.dataset.s === st); if (sb && !sb.classList.contains('act')) sb.click(); }
+    const parts = [fB.value !== 'All' ? fB.value + ' batch' : '', st !== 'All' ? st + ' (in ' + COH.filter(c => inB[c] && inB[c].has(st)).join(', ') + ')' : ''].filter(Boolean);
+    note.textContent = parts.length ? 'Showing ' + parts.join(' · ') + '. Totals at the top stay for all stores.' : '';
+    document.getElementById('fReset').style.display = parts.length ? '' : 'none';
+    const hs = new URLSearchParams(); if (fB.value !== 'All') hs.set('batch', fB.value); if (st !== 'All') hs.set('store', st);
+    try { history.replaceState(null, '', location.pathname + location.search + (hs.toString() ? '#' + hs : '')); } catch (e) {}
+  }
+  window.__elevFilter = apply;
+  fB.onchange = () => apply(false); fS.onchange = () => apply(false);
+  document.getElementById('fReset').onclick = () => { fB.value = 'All'; fS.value = 'All'; apply(false); };
+  apply(false);
+})();
 if (SHOT && COH.includes(SHOT)) {
   document.body.classList.add('shot');
   const keep = document.getElementById('board').closest('.card');
