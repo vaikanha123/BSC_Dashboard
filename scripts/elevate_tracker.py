@@ -547,7 +547,8 @@ def pdate(s):
 
 
 def effort(logs, c):
-    """Per-store effort this month from the tracker's log tabs (get_values JSON files)."""
+    """Input work this month from the tracker's log tabs (get_values JSON files).
+    Returns {'stores': {store: counters}, 'training': [session rows]} or None without logs."""
     tabs = {}
     for p in logs or []:
         rng, vals = read_values(p)
@@ -555,56 +556,83 @@ def effort(logs, c):
         tabs[name] = vals
     if not tabs:
         return None
-    m0 = c['asof'].replace(day=1)
+    m0, asof = c['asof'].replace(day=1), c['asof']
     stores = sorted({t['store'] for t in load_targets()})
     out = {s: {} for s in stores}
 
     def rows(tab):
         v = tabs.get(tab, [])
-        return [r for r in v[1:] if len(r) > 1 and r[1] in out] if v and v[0] and 'Store' in ' '.join(v[0]) else \
-            [r for r in v if len(r) > 1 and r[1] in out]
+        return [r for r in v if len(r) > 1 and r[1] in out]
+
+    def cell(r, j):
+        return str(r[j]).strip() if len(r) > j else ''
+
+    def inc(e, k, n=1):
+        e[k] = e.get(k, 0) + n
     for r in rows('Daily calls'):
         d = pdate(r[0])
         if not d or d < m0:
             continue
         e = out[r[1]]
-        e['bills_listed'] = e.get('bills_listed', 0) + 1
-        if len(r) > 3 and str(r[3]).strip():
-            e['called'] = e.get('called', 0) + 1
-        if len(r) > 4 and str(r[4]).strip() == 'Yes':
-            e['connected'] = e.get('connected', 0) + 1
+        due = (asof - d).days >= 3          # customers are called 2-3 days after the bill
+        inc(e, 'bills_listed')
+        if due:
+            inc(e, 'bills_due')
+        if cell(r, 3):
+            inc(e, 'called')
+            if due:
+                inc(e, 'called_due')
+        if cell(r, 4) == 'Yes':
+            inc(e, 'connected')
     for r in rows('Detractor RCA'):
         d = pdate(r[0])
         if not d or d < m0:
             continue
         e = out[r[1]]
-        e['detractors'] = e.get('detractors', 0) + 1
-        closed = pdate(r[6]) if len(r) > 6 else None
+        inc(e, 'detractors')
+        closed = pdate(cell(r, 6))
         if closed and (closed - d).days <= 2:
-            e['rca_48h'] = e.get('rca_48h', 0) + 1
-        if not closed and (c['asof'] - d).days > 2:
-            e['rca_overdue'] = e.get('rca_overdue', 0) + 1
-        if len(r) > 7 and str(r[7]).strip() == 'Yes':
-            e['store_called'] = e.get('store_called', 0) + 1
+            inc(e, 'rca_48h')
+        if not closed and (asof - d).days > 2:
+            inc(e, 'rca_overdue')
+        if cell(r, 7):
+            inc(e, 'store_checked')
+        if cell(r, 7) == 'Yes':
+            inc(e, 'store_called')
     for r in rows('Superfone audit'):
         d = pdate(r[0])
         if not d or d < m0:
             continue
         e = out[r[1]]
-        e['audits'] = e.get('audits', 0) + 1
+        inc(e, 'audits')
         try:
-            sc = float(str(r[4]).strip().rstrip('%'))
+            sc = float(cell(r, 4).rstrip('%'))
             sc = sc / 100 if sc > 1 else sc
-            e['audit_sum'] = e.get('audit_sum', 0) + sc
-        except (ValueError, IndexError):
+            inc(e, 'audit_sum', sc)
+            inc(e, 'audit_scored')
+            if sc < 0.6:
+                inc(e, 'audit_low')
+        except ValueError:
             pass
+        if cell(r, 5) == 'Yes':
+            inc(e, 'appts')
+        if cell(r, 6) == 'Yes':
+            inc(e, 'clips')
+    training = []
     for r in rows('Training log'):
-        e = out[r[1]]
-        e['sessions_planned'] = e.get('sessions_planned', 0) + 1
-        held = pdate(r[4]) if len(r) > 4 else None
-        if held:
-            e['sessions_held'] = e.get('sessions_held', 0) + 1
-    return out
+        held = pdate(cell(r, 4))
+        planned = pdate(cell(r, 3))
+        score = None
+        try:
+            score = float(cell(r, 6).rstrip('%'))
+            score = score / 100 if score > 1 else score
+        except ValueError:
+            pass
+        training.append({'cohort': cell(r, 0), 'store': r[1], 'session': cell(r, 2),
+                         'planned': planned.isoformat() if planned else (cell(r, 3) or 'TBD'),
+                         'held': held.isoformat() if held else None,
+                         'trained': cell(r, 5), 'score': score})
+    return {'stores': out, 'training': training}
 
 
 CALL_NAME = {  # Superfone team name -> tracker name
