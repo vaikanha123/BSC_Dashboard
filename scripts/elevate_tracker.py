@@ -685,6 +685,49 @@ def calling(path):
     return {'upto': upto, 'stores': stores, 'network': net}
 
 
+COHORT_WORD = {'ltr': 'LTR', 'nps': 'NPS', 'upt': 'UPT', 'conv': 'Conversion', 'conversion': 'Conversion'}
+
+
+def training_calendar(path):
+    """Martin's 'Training calendar & updates' sheet, one month tab (get_values JSON):
+    rows [_, '4th December', day, topics (one per line), status]. Returns the Elevate events:
+    cohort sessions ('Project Elevate <> Cohort - UPT & Conv', '(Status check)') and PKT days."""
+    if not path:
+        return None
+    rng, vals = read_values(path)
+    tab = rng.split('!')[0].strip("'")
+    try:
+        month = dt.datetime.strptime(tab, '%B %Y').date()
+    except ValueError:
+        print('WARN: calendar tab %r is not "<Month> <Year>" -- skipped' % tab)
+        return None
+    events = []
+    for r in vals:
+        if len(r) < 4:
+            continue
+        m = re.match(r'\s*(\d{1,2})(st|nd|rd|th)?\s+%s' % month.strftime('%B'), str(r[1]), re.I)
+        if not m:
+            continue                                   # header, blank or a date range such as leave
+        day = month.replace(day=int(m.group(1)))
+        status = str(r[4]).strip() if len(r) > 4 else ''
+        pkt = []
+        for line in str(r[3]).split('\n'):
+            line = line.strip(' -\t')
+            e = re.match(r'Project Elevate\s*<>\s*Cohort\s*-\s*(.+)$', line, re.I)
+            if e:
+                what = e.group(1)
+                check = 'status check' in what.lower()
+                cohorts = sorted({COHORT_WORD[w.lower()] for w in re.findall(r'[A-Za-z]+', what) if w.lower() in COHORT_WORD})
+                for co in cohorts:
+                    events.append({'date': day.isoformat(), 'cohort': co, 'kind': 'status check' if check else 'session',
+                                   'status': status, 'text': line})
+            elif re.match(r'PKT\b', line, re.I):
+                pkt.append(line)
+        if pkt:
+            events.append({'date': day.isoformat(), 'cohort': 'UPT', 'kind': 'PKT', 'status': status, 'text': ', '.join(pkt)})
+    return {'tab': tab, 'events': events}
+
+
 def store_sales(c):
     df, month, last = c['df'], c['month'], c['last']
     targets = {}
@@ -729,7 +772,7 @@ def cmd_dashboard(a):
             'generated': dt.datetime.now().strftime('%Y-%m-%d %H:%M'), 'live': in_window,
             'window': [START.isoformat(), END.isoformat()], 'nps_stamp': c['raw'].get('stamp'),
             'targets': load_targets(), 'today': snap, 'history': hist,
-            'sales': store_sales(c), 'effort': effort(a.logs, c), 'calling': calling(a.calling), 'stylists': stylist_rows(c, a),
+            'sales': store_sales(c), 'effort': effort(a.logs, c), 'calling': calling(a.calling), 'calendar': training_calendar(a.calendar), 'stylists': stylist_rows(c, a),
             'links': {'tracker': TRACKER_URL, 'plan': PLAN_URL}}
     with open(HTML, encoding='utf-8') as f:
         html = f.read()
@@ -760,6 +803,7 @@ def main():
         else:
             s.add_argument('--logs', nargs='*', help='get_values JSON files of the tracker log tabs')
             s.add_argument('--calling', help="get_values JSON of the Superfone sheet's 'Overall Dashboard' tab")
+            s.add_argument('--calendar', help="get_values JSON of the month tab of Martin's 'Training calendar & updates' sheet")
         s.set_defaults(fn=fn)
     s = sub.add_parser('stylist-base')
     s.add_argument('--sales', nargs='+', required=True, help='full-month sales CSVs for the baseline months (Sep-Nov)')
