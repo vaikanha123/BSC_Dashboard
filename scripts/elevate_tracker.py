@@ -29,6 +29,7 @@ Usage:
   python scripts/elevate_tracker.py plan --sales <MTD csv> [--prev-sales <prev month csv>] --out <plan.json>
   python scripts/elevate_tracker.py commit --plan <plan.json> [--upto N]
   python scripts/elevate_tracker.py dashboard --sales <MTD csv> [--prev-sales <csv>] [--logs <json> ...]
+                                             [--calling <Superfone 'Overall Dashboard' get_values json>]
 """
 import argparse
 import calendar
@@ -606,6 +607,56 @@ def effort(logs, c):
     return out
 
 
+CALL_NAME = {  # Superfone team name -> tracker name
+    'Mall of India': 'Mall of India', 'DLF Midtown': 'DLF Midtown', 'Andheri': 'Andheri',
+    'Phoenix Marketcity, Whitefield': 'Whitefield', 'Khan Market': 'Khan Market',
+    'Lakeshore mall, Kukatpally': 'LakeShore', 'Gurugram': 'Gurugram', 'Vegas Mall': 'Vegas Dwarka',
+    'Ambience Vasnt Kunj': 'Ambience VK', 'Ambience Vasant Kunj': 'Ambience VK', 'Select City Mall': 'Select City',
+    'Phoenix Lucknow': 'Palassio', 'Jaipur': 'Jaipur',
+}
+
+
+def calling(path):
+    """Store calling from the Superfone sheet's 'Overall Dashboard' tab (get_values JSON)."""
+    if not path:
+        return None
+    _, vals = read_values(path)
+    hdr = next((i for i, r in enumerate(vals) if 'Sales Calling MTD' in r), None)
+    if hdr is None:
+        print('WARN: calling sheet has no "Sales Calling MTD" header -- skipped')
+        return None
+    cols = {h: j for j, h in enumerate(vals[hdr]) if h}
+
+    def num(r, h):
+        j = cols.get(h)
+        s = str(r[j]).replace(',', '').strip().rstrip('%') if j is not None and j < len(r) else ''
+        try:
+            return float(s)
+        except ValueError:
+            return None
+    upto = ''
+    for r in vals[:hdr]:
+        for j, x in enumerate(r):
+            if str(x).startswith('Data up to') and j + 1 < len(r):
+                upto = r[j + 1]
+    stores, net = {}, None
+    for r in vals[hdr + 1:]:
+        if not r or len(r) < 5:
+            continue
+        rec = {'missed': num(r, 'Unique Missed'), 'called_back': num(r, 'Called back'),
+               'outgoing': num(r, 'Outgoing calls (all)'), 'answered': num(r, 'Outgoing answered'),
+               'sales_called': num(r, 'Sales Calling MTD'), 'sales_list': num(r, 'Sales Calling Target')}
+        name = str(r[0]).strip()
+        if name == 'All stores':
+            net = rec
+        elif name in CALL_NAME:
+            stores[CALL_NAME[name]] = rec
+    missing = sorted(set(FULL) - set(stores))
+    if missing:
+        print('WARN: calling sheet has no row for %s' % ', '.join(missing))
+    return {'upto': upto, 'stores': stores, 'network': net}
+
+
 def store_sales(c):
     df, month, last = c['df'], c['month'], c['last']
     targets = {}
@@ -650,7 +701,7 @@ def cmd_dashboard(a):
             'generated': dt.datetime.now().strftime('%Y-%m-%d %H:%M'), 'live': in_window,
             'window': [START.isoformat(), END.isoformat()], 'nps_stamp': c['raw'].get('stamp'),
             'targets': load_targets(), 'today': snap, 'history': hist,
-            'sales': store_sales(c), 'effort': effort(a.logs, c), 'stylists': stylist_rows(c, a),
+            'sales': store_sales(c), 'effort': effort(a.logs, c), 'calling': calling(a.calling), 'stylists': stylist_rows(c, a),
             'links': {'tracker': TRACKER_URL, 'plan': PLAN_URL}}
     with open(HTML, encoding='utf-8') as f:
         html = f.read()
@@ -680,6 +731,7 @@ def main():
             s.add_argument('--out', required=True)
         else:
             s.add_argument('--logs', nargs='*', help='get_values JSON files of the tracker log tabs')
+            s.add_argument('--calling', help="get_values JSON of the Superfone sheet's 'Overall Dashboard' tab")
         s.set_defaults(fn=fn)
     s = sub.add_parser('stylist-base')
     s.add_argument('--sales', nargs='+', required=True, help='full-month sales CSVs for the baseline months (Sep-Nov)')
