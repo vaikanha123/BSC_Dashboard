@@ -370,7 +370,8 @@ def refund_sheet_columns(ws):
         # Optional: older exports have no 'Date Processed'; rows then go to the current month.
         'date_idx': find(lambda h: h == 'date processed'),
     }
-    missing = [k[:-4] for k, v in cols.items() if v is None and k != 'date_idx']
+    # Optional too: the Dec 2026 CX file has no 'Channel'; process_refund_sheet then reads it off the store.
+    missing = [k[:-4] for k, v in cols.items() if v is None and k not in ('date_idx', 'channel_idx')]
     if missing:
         raise ValueError(f"Sheet '{ws.title}' has no column for {missing}; header is {hdr}")
     return cols
@@ -404,13 +405,20 @@ def process_refund_sheet(ws, amount_idx, reason_idx, date_idx, current_month, ca
             continue
         processed = row[date_idx] if date_idx is not None and date_idx < len(row) else None
         mk = month_key_from_date(processed, current_month) or current_month
-        channel = (row[channel_idx] or '').strip()
-        is_online = channel.lower() == 'online'
+        if channel_idx is not None:
+            is_online = str(row[channel_idx] or '').strip().lower() == 'online'
+        else:
+            # No Channel column: the online rows carry 'Online' / 'Online Store' as the location;
+            # a blank or '#N/A' location counts online, as blank-location ledger payouts do.
+            loc = str(row[store_idx] or '').strip().lower()
+            is_online = loc in ('', '#n/a', 'online', 'online store')
         # Reason codes show up inconsistently cased in the source file (both "FITS" and "fits"
         # appear across different exports) -- normalize to upper so they aggregate as one reason
         # instead of silently splitting into two, which would also throw off any month-over-month
         # comparison of reason mix.
-        reason = (row[reason_idx] or 'Unspecified').strip().upper() if row[reason_idx] else 'Unspecified'
+        reason = row[reason_idx]
+        # A number in the reason cell (a mis-pasted order number, Dec 2026 CN) is no reason.
+        reason = reason.strip().upper() if isinstance(reason, str) and reason.strip() else 'Unspecified'
         category = (row[cat_idx] or 'Uncategorized').strip() if row[cat_idx] else 'Uncategorized'
         store = (row[store_idx] or '').strip() if row[store_idx] else ''
         order_id = row[order_idx] or ''
