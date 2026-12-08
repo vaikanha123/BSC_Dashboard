@@ -1,5 +1,5 @@
 {
- "note": "Project Elevate targets: cohorts and January targets from the Elevate Project 2.0 Action plan tab (TGT column, else lever text). base = Sep-Nov 2026 average (NPS/LTR simple mean; UPT/conversion volume-weighted). dec = halfway. volume = bills/month (UPT), new walk-ins/month (conversion), customer base (LTR). unit_value = ASP (UPT), new-customer AOV (conversion), repeat AOV (LTR). plan_dec/plan_jan = planned revenue uplift in Rs (seasonality Dec 0.97, Jan 0.87). NPS: 70 for every NPS store (COE decision 2026-12-01).",
+ "note": "Project Elevate targets: cohorts and January targets from the Elevate Project 2.0 Action plan tab (TGT column, else lever text). base = Sep-Nov 2026 average (NPS/LTR simple mean; UPT/conversion volume-weighted). dec = halfway. volume = bills/month (UPT), new walk-ins/month (conversion), customer base (LTR). unit_value = ASP (UPT), new-customer AOV (conversion), repeat AOV (LTR). plan_dec/plan_jan = planned revenue uplift in Rs (seasonality Dec 0.97, Jan 0.87). NPS: 70 for every NPS store (COE decision 2026-12-01). DLF Midtown removed from all cohorts (user, 2026-12-07).",
  "window": [
   "2026-12-01",
   "2027-01-31"
@@ -17,25 +17,6 @@
    },
    "base": 32.66667,
    "dec": 51.3,
-   "jan": 70,
-   "hold": false,
-   "volume": null,
-   "unit_value": null,
-   "plan_dec": 0,
-   "plan_jan": 0
-  },
-  {
-   "cohort": "NPS",
-   "store": "DLF Midtown",
-   "format": "Mall",
-   "source": "70 for every NPS store (COE decision, Dec 1)",
-   "months": {
-    "2026-09": -33.0,
-    "2026-10": 43.0,
-    "2026-11": 50.0
-   },
-   "base": 20.0,
-   "dec": 45.0,
    "jan": 70,
    "hold": false,
    "volume": null,
@@ -215,25 +196,6 @@
    "plan_jan": 340396
   },
   {
-   "cohort": "LTR",
-   "store": "DLF Midtown",
-   "format": "Mall",
-   "source": "Repeat calling, no number",
-   "months": {
-    "2026-09": 0.0933852140077821,
-    "2026-10": 0.09731543624161074,
-    "2026-11": 0.13095799905615854
-   },
-   "base": 0.10722,
-   "dec": 0.10722,
-   "jan": 0.10722,
-   "hold": true,
-   "volume": 379.1,
-   "unit_value": 9655.5,
-   "plan_dec": 0,
-   "plan_jan": 0
-  },
-  {
    "cohort": "UPT",
    "store": "Mall of India",
    "format": "Mall",
@@ -251,25 +213,6 @@
    "unit_value": 4900.1,
    "plan_dec": 197293,
    "plan_jan": 353906
-  },
-  {
-   "cohort": "UPT",
-   "store": "DLF Midtown",
-   "format": "Mall",
-   "source": "Lever 2 text",
-   "months": {
-    "2026-09": 2.212121212121212,
-    "2026-10": 2.2758620689655173,
-    "2026-11": 2.0344827586206895
-   },
-   "base": 2.1564,
-   "dec": 2.3282,
-   "jan": 2.5,
-   "hold": false,
-   "volume": 74.8,
-   "unit_value": 4475.2,
-   "plan_dec": 55780,
-   "plan_jan": 100059
   },
   {
    "cohort": "UPT",
@@ -384,25 +327,6 @@
    "unit_value": 9055.1,
    "plan_dec": 82111,
    "plan_jan": 147292
-  },
-  {
-   "cohort": "Conversion",
-   "store": "DLF Midtown",
-   "format": "Mall",
-   "source": "Lever 2 text",
-   "months": {
-    "2026-09": 0.5540540540540541,
-    "2026-10": 0.3835616438356164,
-    "2026-11": 0.5897435897435898
-   },
-   "base": 0.51111,
-   "dec": 0.4,
-   "jan": 0.4,
-   "hold": true,
-   "volume": 80.3,
-   "unit_value": 9645.9,
-   "plan_dec": 0,
-   "plan_jan": 0
   },
   {
    "cohort": "Conversion",

@@ -8,13 +8,6 @@
 "based": "0 replies: 0 promoters, 0 detractors"
 },
 {
-"store": "DLF Midtown",
-"cohort": "NPS",
-"value": null,
-"earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
-},
-{
 "store": "Gurugram",
 "cohort": "NPS",
 "value": null,
@@ -78,25 +71,11 @@
 "based": "1 repeat customers (x31.00 to month end) / base 2973"
 },
 {
-"store": "DLF Midtown",
-"cohort": "LTR",
-"value": 0.16316,
-"earned": 0,
-"based": "2 repeat customers (x31.00 to month end) / base 380"
-},
-{
 "store": "Mall of India",
 "cohort": "UPT",
 "value": 1.85714,
 "earned": -10577,
 "based": "7 bills"
-},
-{
-"store": "DLF Midtown",
-"cohort": "UPT",
-"value": 1.33333,
-"earned": -11050,
-"based": "3 bills"
 },
 {
 "store": "Andheri",
@@ -139,13 +118,6 @@
 "value": 0.21429,
 "earned": -28051,
 "based": "3 new sales / 14 new walk-ins"
-},
-{
-"store": "DLF Midtown",
-"cohort": "Conversion",
-"value": null,
-"earned": 0,
-"based": "0 new sales / 0 new walk-ins"
 },
 {
 "store": "Andheri",
@@ -220,13 +192,6 @@
 "based": "0 replies: 0 promoters, 0 detractors"
 },
 {
-"store": "DLF Midtown",
-"cohort": "NPS",
-"value": null,
-"earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
-},
-{
 "store": "Gurugram",
 "cohort": "NPS",
 "value": null,
@@ -290,25 +255,11 @@
 "based": "5 repeat customers (x15.50 to month end) / base 2973"
 },
 {
-"store": "DLF Midtown",
-"cohort": "LTR",
-"value": 0.12237,
-"earned": 0,
-"based": "3 repeat customers (x15.50 to month end) / base 380"
-},
-{
 "store": "Mall of India",
 "cohort": "UPT",
 "value": 1.61538,
 "earned": -35043,
 "based": "13 bills"
-},
-{
-"store": "DLF Midtown",
-"cohort": "UPT",
-"value": 1.2,
-"earned": -21400,
-"based": "5 bills"
 },
 {
 "store": "Andheri",
@@ -351,13 +302,6 @@
 "value": 0.23077,
 "earned": -48214,
 "based": "6 new sales / 26 new walk-ins"
-},
-{
-"store": "DLF Midtown",
-"cohort": "Conversion",
-"value": 0.4,
-"earned": 0,
-"based": "2 new sales / 5 new walk-ins"
 },
 {
 "store": "Andheri",
@@ -432,13 +376,6 @@
 "based": "0 replies: 0 promoters, 0 detractors"
 },
 {
-"store": "DLF Midtown",
-"cohort": "NPS",
-"value": null,
-"earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
-},
-{
 "store": "Gurugram",
 "cohort": "NPS",
 "value": null,
@@ -502,25 +439,11 @@
 "based": "6 repeat customers (x10.33 to month end) / base 2973"
 },
 {
-"store": "DLF Midtown",
-"cohort": "LTR",
-"value": 0.08158,
-"earned": 0,
-"based": "3 repeat customers (x10.33 to month end) / base 380"
-},
-{
 "store": "Mall of India",
 "cohort": "UPT",
 "value": 1.66667,
 "earned": -51331,
 "based": "21 bills"
-},
-{
-"store": "DLF Midtown",
-"cohort": "UPT",
-"value": 1.57143,
-"earned": -18325,
-"based": "7 bills"
 },
 {
 "store": "Andheri",
@@ -563,13 +486,6 @@
 "value": 0.21951,
 "earned": -80210,
 "based": "9 new sales / 41 new walk-ins"
-},
-{
-"store": "DLF Midtown",
-"cohort": "Conversion",
-"value": 0.44444,
-"earned": 0,
-"based": "4 new sales / 9 new walk-ins"
 },
 {
 "store": "Andheri",
@@ -644,13 +560,6 @@
 "based": "0 replies: 0 promoters, 0 detractors"
 },
 {
-"store": "DLF Midtown",
-"cohort": "NPS",
-"value": null,
-"earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
-},
-{
 "store": "Gurugram",
 "cohort": "NPS",
 "value": null,
@@ -714,25 +623,11 @@
 "based": "7 repeat customers (x7.75 to month end) / base 2973"
 },
 {
-"store": "DLF Midtown",
-"cohort": "LTR",
-"value": 0.06118,
-"earned": 0,
-"based": "3 repeat customers (x7.75 to month end) / base 380"
-},
-{
 "store": "Mall of India",
 "cohort": "UPT",
 "value": 1.61538,
 "earned": -70086,
 "based": "26 bills"
-},
-{
-"store": "DLF Midtown",
-"cohort": "UPT",
-"value": 1.5,
-"earned": -23500,
-"based": "8 bills"
 },
 {
 "store": "Andheri",
@@ -775,13 +670,6 @@
 "value": 0.21569,
 "earned": -101540,
 "based": "11 new sales / 51 new walk-ins"
-},
-{
-"store": "DLF Midtown",
-"cohort": "Conversion",
-"value": 0.5,
-"earned": 0,
-"based": "5 new sales / 10 new walk-ins"
 },
 {
 "store": "Andheri",
@@ -856,13 +744,6 @@
 "based": "0 replies: 0 promoters, 0 detractors"
 },
 {
-"store": "DLF Midtown",
-"cohort": "NPS",
-"value": null,
-"earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
-},
-{
 "store": "Gurugram",
 "cohort": "NPS",
 "value": null,
@@ -926,25 +807,11 @@
 "based": "17 repeat customers (x5.17 to month end) / base 2973"
 },
 {
-"store": "DLF Midtown",
-"cohort": "LTR",
-"value": 0.08158,
-"earned": 0,
-"based": "6 repeat customers (x5.17 to month end) / base 380"
-},
-{
 "store": "Mall of India",
 "cohort": "UPT",
 "value": 1.68627,
 "earned": -119761,
 "based": "51 bills"
-},
-{
-"store": "DLF Midtown",
-"cohort": "UPT",
-"value": 2.30769,
-"earned": 8802,
-"based": "13 bills"
 },
 {
 "store": "Andheri",
@@ -987,13 +854,6 @@
 "value": 0.2233,
 "earned": -197969,
 "based": "23 new sales / 103 new walk-ins"
-},
-{
-"store": "DLF Midtown",
-"cohort": "Conversion",
-"value": 0.38889,
-"earned": 0,
-"based": "7 new sales / 18 new walk-ins"
 },
 {
 "store": "Andheri",
@@ -1068,13 +928,6 @@
 "based": "0 replies: 0 promoters, 0 detractors"
 },
 {
-"store": "DLF Midtown",
-"cohort": "NPS",
-"value": null,
-"earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
-},
-{
 "store": "Gurugram",
 "cohort": "NPS",
 "value": null,
@@ -1138,25 +991,11 @@
 "based": "21 repeat customers (x4.43 to month end) / base 2973"
 },
 {
-"store": "DLF Midtown",
-"cohort": "LTR",
-"value": 0.08158,
-"earned": 0,
-"based": "7 repeat customers (x4.43 to month end) / base 380"
-},
-{
 "store": "Mall of India",
 "cohort": "UPT",
 "value": 1.69643,
 "earned": -128716,
 "based": "56 bills"
-},
-{
-"store": "DLF Midtown",
-"cohort": "UPT",
-"value": 2.21429,
-"earned": 3627,
-"based": "14 bills"
 },
 {
 "store": "Andheri",
@@ -1199,13 +1038,6 @@
 "value": 0.22034,
 "earned": -229964,
 "based": "26 new sales / 118 new walk-ins"
-},
-{
-"store": "DLF Midtown",
-"cohort": "Conversion",
-"value": 0.35,
-"earned": 0,
-"based": "7 new sales / 20 new walk-ins"
 },
 {
 "store": "Andheri",
