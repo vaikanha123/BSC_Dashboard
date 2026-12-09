@@ -1098,9 +1098,9 @@
 {
 "store": "Jaipur",
 "cohort": "Conversion",
-"value": 0.4,
-"earned": -13336,
-"based": "12 new sales / 30 new walk-ins"
+"value": 0.375,
+"earned": -26509,
+"based": "12 new sales / 32 new walk-ins"
 }
 ]
 }
