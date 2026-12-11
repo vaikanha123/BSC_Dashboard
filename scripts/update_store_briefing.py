@@ -639,6 +639,37 @@ def load_store_fit_and_misses(month):
     return fit, misses
 
 
+LTR_PATH = os.path.join(ROOT, 'data', 'ltr_base.json')
+
+
+def load_ltr_base(month, df):
+    """{store: lifetime customer base at the start of `month`} (Store Pulse method, as in elevate_tracker.py).
+    Records this month's distinct new customers per store in data/ltr_base.json on every run, so the
+    last run of a month leaves its full count there and the next month's base rolls forward from it."""
+    if not os.path.exists(LTR_PATH):
+        return {}
+    with open(LTR_PATH, encoding='utf-8') as f:
+        led = json.load(f)
+    new = df[df['Segment'] == 'new'].groupby('POS location name')['Customer ID'].nunique()
+    led.setdefault('new', {})[month] = {s: int(n) for s, n in sorted(new.items())}
+    with open(LTR_PATH, 'w', encoding='utf-8') as f:
+        json.dump(led, f, indent=1)
+    starts = sorted(m for m in led['base_start'] if m <= month)
+    if not starts:
+        return {}
+    m = starts[-1]
+    base = dict(led['base_start'][m])
+    while m < month:
+        if m not in led['new']:
+            print(f'  [note] no new-customer count for {m} in data/ltr_base.json: LTR left blank')
+            return {}
+        for s in base:
+            base[s] += led['new'][m].get(s, 0)
+        y, mo = int(m[:4]), int(m[5:])
+        m = '%04d-%02d' % (y + mo // 12, mo % 12 + 1)
+    return base
+
+
 def per_day(to_go, done, d_left, d_el):
     """Bills to ask for today: the gap spread over the days left, at most MAX_DAY_STRETCH x the daily average so far."""
     if to_go <= 0:
@@ -709,7 +740,8 @@ def build_plan(store, d, d_el, d_in, audit_name, sty_scores, store_fit, misses, 
                       'note': (f'{inr(rev_go)} to the month target' if rev_go > 0 else 'Month revenue target hit')},
         })
 
-    # ---- today's actions for the whole store, the revenue levers first
+    # ---- today's actions for the whole store, the revenue levers first. Each is [title, why, metric];
+    # the page shows it beside that metric's bar (target, repBills, conv, upt, nps, comp).
     acts = []
     if rep_go:
         capped = rep_day < math.ceil(rep_go / d_left)
@@ -719,16 +751,30 @@ def build_plan(store, d, d_el, d_in, audit_name, sty_scores, store_fit, misses, 
         call_miss = next((m for m in misses.get(audit_name, []) if m[0] == 'Calling'), None)
         if call_miss:
             why += f" Log every call (calling compliance: {call_miss[1]:.0f} of {call_miss[2]:.0f} in {month_label} {call_miss[3]})."
-        acts.append([f'{calls} calls to past customers', why])
+        acts.append([f'{calls} calls to past customers', why, 'repBills'])
     conv, conv_t, exp = new.get('currentConversion'), new.get('targetConversion'), t.get('expNewWalkins')
     if conv is not None and conv_t and conv < conv_t and exp and exp >= 1:
-        acts.append([f'Bill {math.ceil(exp * conv_t)} of the ~{exp:.0f} new walk-ins',
-                     f'New-customer conversion is {pct(conv)} against a {pct(conv_t)} target. Start a fitting with every new walk-in.'])
+        nb_goal = math.ceil(exp * conv_t)
+        acts.append([f"{nb_goal} new bill{'s' if nb_goal != 1 else ''}",
+                     f'New-customer conversion is {pct(conv)} against a {pct(conv_t)} target. Start a fitting with every new walk-in.', 'conv'])
+    # LTR = repeat customers this month, projected to the full month, / lifetime customer base at the
+    # start of the month (Store Pulse). Target = the month's repeat-customer target (Rpt Cust) / the same base.
+    ltr = ltr_t = None
+    lb = d.get('ltrBase')
+    if lb:
+        ltr = d['repCustomers'] * d_in / d_el / lb
+        ltr_t = rep_t / lb if rep_t else None
+        if ltr_t and ltr < ltr_t:
+            more = max(rep_t - d['repCustomers'], 0)
+            acts.append([f'Bring back {more} more past customer{"s" if more != 1 else ""} this month',
+                         f"LTR is {ltr * 100:.2f}% against a {ltr_t * 100:.2f}% target: {d['repCustomers']} repeat customers so far, "
+                         f"about {round(ltr * lb)} by month end at this pace, out of {lb:,} lifetime customers. "
+                         f"The target is {rep_t} repeat customers.", 'ltr'])
     n_upt, p_upt = new.get('currentUPT'), prev.get('newUpt')
     if n_upt and p_upt and n_upt < p_upt:
         every = max(1, round(1 / (p_upt - n_upt)))
         acts.append([f"Add 1 piece on {'every new bill' if every == 1 else f'every {every}th new bill' if every > 3 else 'every 2nd new bill' if every == 2 else 'every 3rd new bill'}",
-                     f'New-bill UPT is {n_upt:.2f} (it was {p_upt:.2f} last month). Offer a second shirt, trousers or an accessory before billing.'])
+                     f'New-bill UPT is {n_upt:.2f} (it was {p_upt:.2f} last month). Offer a second shirt, trousers or an accessory before billing.', 'upt'])
     by_sty = sc.get('nps', {})
     det = sum(v[2] for v in by_sty.values()); pas = sum(v[1] for v in by_sty.values())
     if det or pas:
@@ -736,14 +782,14 @@ def build_plan(store, d, d_el, d_in, audit_name, sty_scores, store_fit, misses, 
         parts = ([f"{det} detractor"] if det else []) + ([f"{pas} passive"] if pas else [])
         acts.append([f'Call back {det + pas} NPS customer{"s" if det + pas > 1 else ""}',
                      ' and '.join(parts) + ' NPS customer' + ('s' if det + pas > 1 else '') + ' this month'
-                     + (f", from {', '.join(who[:-1]) + ' and ' + who[-1] if len(who) > 1 else who[0]}'s bills." if who else '.')])
+                     + (f", from {', '.join(who[:-1]) + ' and ' + who[-1] if len(who) > 1 else who[0]}'s bills." if who else '.'), 'nps'])
     for param, s_, mx, w in misses.get(audit_name, []):
         if param == 'Calling' and rep_go:
             continue   # already in the calls action
-        acts.append([COMPLIANCE_ACTIONS.get(param, f'Fix {param}'), f'{s_:.0f} of {mx:.0f} in {month_label} {w}.'])
+        acts.append([COMPLIANCE_ACTIONS.get(param, f'Fix {param}'), f'{s_:.0f} of {mx:.0f} in {month_label} {w}.', 'comp'])
     for note in t.get('stylistNotes', []):
         if note['kind'] == 'untagged':
-            acts.append(['Tag the stylist on every bill', note['text']])
+            acts.append(['Tag the stylist on every bill', note['text'], 'target'])
 
     nps = d.get('nps')
     comp = d['audit']['current'] if d.get('audit') else None
@@ -755,6 +801,8 @@ def build_plan(store, d, d_el, d_in, audit_name, sty_scores, store_fit, misses, 
             'newBills': status(new['achievedBills'], new_t * frac), 'repBills': status(rep['achievedBills'], rep_t * frac),
             'upt': [round(upt, 2) if upt else None, prev_upt, 'good' if upt and prev_upt and upt >= prev_upt else 'warn' if upt else 'na'],
             'conv': [conv, conv_t, ('good' if conv >= conv_t else 'bad') if conv is not None and conv_t else 'na'],
+            'ltr': [round(ltr, 5) if ltr is not None else None, round(ltr_t, 5) if ltr_t else None,
+                    status(ltr, ltr_t) if ltr is not None and ltr_t else 'na', lb],
             'nps': [nps, score_status(nps), (d.get('npsMeta') or {}).get('n')],
             'comp': [comp, score_status(comp), (d.get('audit') or {}).get('currentLabel')],
             'fit': [fit, score_status(fit), sum(fit_c) if fit_c else 0],
@@ -843,7 +891,10 @@ def main():
     sty_scores = load_stylist_scores(month)
     store_fit, misses = load_store_fit_and_misses(month)
     audit_name = lambda st: NPS_STORES.get(st, st)
+    ltr_base = load_ltr_base(month, df)
     for store, v in stores.items():
+        v['ltrBase'] = ltr_base.get(store)
+        v['repCustomers'] = int(subs[store].loc[subs[store]['Segment'] == 'returning', 'Customer ID'].nunique())
         build_plan(store, v, d_el, d_in, audit_name(store), sty_scores, store_fit, misses, MONTHS[int(month[5:]) - 1])
     if not sty_scores:
         print('  [note] no per-reply NPS / order details in data/shopify_orders: stylist NPS and fit left blank')

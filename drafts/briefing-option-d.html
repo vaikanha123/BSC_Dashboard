@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store Briefing Bars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Same tokens as store-briefing.html so the mock reads like the real page */
+:root{
+  --ink:#15181d; --panel:#1c2027; --panel2:#22262e; --line:#2c313a; --line2:#383e49; --track:#2a2f38;
+  --brass:#c9a15b; --brass-dim:#8a713f; --text:#e9e6df; --text-dim:#b3b6bd; --text-mute:#8f94a0;
+  --good:#5ea982; --bad:#c96b5e; --warn:#c9a15b;
+  --good-bg:rgba(94,169,130,.18); --warn-bg:rgba(201,161,91,.18); --bad-bg:rgba(201,107,94,.2);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:15px/1.5 'Inter',-apple-system,sans-serif}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+
+.note{background:var(--panel2);border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--text-dim);margin-bottom:16px}
+.note b{color:var(--brass)}
+
+.page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.page-head .num{font-size:12px;font-weight:600;color:var(--brass);text-transform:uppercase;letter-spacing:.08em}
+.page-head .t{font-size:15px;font-weight:700}
+.page-head .m{margin-left:auto;font-size:13px;color:var(--text-mute)}
+.store-name{font-size:20px;font-weight:700;margin-bottom:4px}
+
+.sh{display:flex;align-items:baseline;gap:8px;margin:20px 0 10px}
+.sh .t{font-size:15px;font-weight:700}
+.sh .s{font-size:13px;color:var(--text-mute)}
+
+/* ---------- Store: bars, with what to do on the side ---------- */
+.sb{background:var(--panel);border-radius:12px;padding:6px 18px 10px}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 24px;padding:10px 0 2px}
+.grp+.grp{border-top:1px solid var(--line);margin-top:6px}
+.grp .gh{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);padding-bottom:2px}
+.grp .gh.dh{color:var(--text-mute)}
+.row{display:contents}
+.bar{display:grid;grid-template-columns:140px 1fr 86px;align-items:center;gap:14px;padding:16px 0 12px}
+.bar .k{font-weight:700;font-size:15px}
+.bar .k small{display:block;font-weight:400;color:var(--text-mute);font-size:12.5px}
+.bar .v{text-align:right;font-size:22px;font-weight:700;line-height:1}
+.track{position:relative;height:14px;border-radius:7px;background:var(--track)}
+.track>i{display:block;height:100%;border-radius:7px;width:var(--w);animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+.mark{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--text);left:var(--m)}
+.mark::after{content:attr(data-l);position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--text-mute);white-space:nowrap}
+.good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+i.good{background:var(--good)} i.warn{background:var(--warn)} i.bad{background:var(--bad)}
+
+.do{display:flex;align-items:center;gap:10px;padding:10px 0 10px 16px;border-left:3px solid var(--line2);margin:6px 0;font-size:14px;color:var(--text-dim);line-height:1.45}
+.do b{color:var(--text);font-weight:700}
+.do .ic{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--brass);color:var(--ink)}
+.do.ok{color:var(--good);border-left-color:transparent}
+.do.ok .ic{background:var(--good-bg);color:var(--good)}
+.do.act{border-left-color:var(--brass)}
+
+@keyframes grow{from{width:0}}
+@media (prefers-reduced-motion:reduce){.track>i{animation:none}}
+
+@media (max-width:760px){
+  .grp{grid-template-columns:1fr}
+  .grp .gh.dh{display:none}
+  .do{margin:0 0 10px}
+  .bar{grid-template-columns:1fr auto}
+  .bar .track{grid-column:1/-1;order:3;margin-top:4px}
+}
+
+/* ---------- Stylists: the current grid, stylist rows only ---------- */
+.pl-grid{overflow-x:auto;background:var(--panel);border-radius:12px}
+.pl-grid table{width:100%;border-collapse:separate;border-spacing:4px;min-width:720px}
+.pl-grid th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute);font-weight:600;padding:4px;text-align:center}
+.pl-grid th.grp2{color:var(--brass);background:var(--panel2);border-radius:6px}
+.pl-grid td{text-align:center;border-radius:8px;padding:8px 4px;font-weight:700;font-size:15.5px;color:var(--text)}
+.pl-grid td small{display:block;font-size:11.5px;font-weight:500;color:var(--text-mute)}
+.pl-grid td.l{text-align:left;font-size:14.5px;padding-left:8px;white-space:nowrap}
+.pl-grid td.good{background:var(--good-bg);color:var(--good)}
+.pl-grid td.warn{background:var(--warn-bg);color:var(--warn)}
+.pl-grid td.bad{background:var(--bad-bg);color:var(--bad)}
+.pl-grid td.na{background:var(--panel2);color:var(--text-mute);font-weight:500}
+.pl-grid td.td{text-align:right;font-size:13px;font-weight:600;width:200px;color:var(--text-dim)}
+.pl-grid td.td span{display:block}
+.pl-grid td.td .a{font-size:15.5px;font-weight:800;color:var(--text)}
+.pl-grid td.td .x{color:var(--text-mute);font-weight:500}
+.key{font-size:12.5px;color:var(--text-mute);margin-top:6px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px}
+.key i:first-child{margin-left:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="note"><b>Draft · Option D.</b> No "What to do" box. Store = bars, with each bar's action on the right. Stylists = the current grid. Sample numbers are from Option B (Ambience Vasant Kunj, day 18 of 30).</div>
+
+  <div class="page-head">
+    <span class="num">Page 1 of 2</span><span class="t">Synopsis</span>
+    <span class="m">As of day 18 of the month (18 Nov) · 12 day(s) remaining</span>
+  </div>
+  <div class="store-name">Ambience Vasant Kunj</div>
+
+  <div class="sh"><span class="t">Store</span><span class="s">this month to date · target today <b class="mono" style="color:var(--text)">₹1.50 L</b></span></div>
+  <div class="sb" id="store"></div>
+
+  <div class="sh"><span class="t">Stylists</span><span class="s">this month to date</span></div>
+  <div class="pl-grid"><table>
+    <thead>
+      <tr><th></th><th class="grp2" colspan="4">Sales</th><th class="grp2" colspan="2">Ops</th><th></th></tr>
+      <tr><th></th><th>Target</th><th>New bills</th><th>Repeat bills</th><th>UPT</th><th>NPS</th><th>Fit</th><th style="text-align:right">Today</th></tr>
+    </thead>
+    <tbody id="sty"></tbody>
+  </table></div>
+  <div class="key"><i style="background:var(--good)"></i>on track<i style="background:var(--warn)"></i>close<i style="background:var(--bad)"></i>behind
+    · bills against the target for 18 of 30 days · stylist UPT against the store's · conversion and compliance are store-only</div>
+</div>
+
+<script>
+(function(){
+// Store rows: label, sub-label, value text, status, bar fill (0-1), marker (0-1), marker label, action (null = on track)
+var STORE = [
+  {g:'Sales', rows:[
+    ['Target vs Ach','₹13.97 L of ₹19.20 L','73%','bad',.73,1,'target to date',['₹1.50 L today','₹5.2 L behind; month needs ₹1.50 L a day from here']],
+    ['New bills','52 of 77 to date','52','bad',52/77,1,'target',['6 new bills today','Start a fitting with every new walk-in']],
+    ['Repeat bills','49 of 71 to date','49','bad',49/71,1,'target',['55 calls → 5 repeat bills','Pickup-ready and reorder-due customers first; log every call']],
+    ['UPT','last month 2.44','2.07','warn',2.07/2.44*.8,.8,'last month',['+1 piece on every 2nd bill','Second shirt, trousers or an accessory before billing']],
+    ['New conv.','target 43%','29%','bad',.29,.43,'target',['Bill 6 of the ~12 new walk-ins','Every walk-in gets a fitting, not just a look']]
+  ]},
+  {g:'Ops', rows:[
+    ['NPS','8 replies','87.5','good',.875,.7,'good 70',null],
+    ['Compliance','Nov wk 1 · 3 of 7 missed','52','warn',.52,.7,'good 70',['Fix the 3 missed checks','Log every call; move pre-confirmed orders to "ordered" on time']],
+    ['Fit','4 replies','100%','good',1,.7,'good 70',null]
+  ]}
+];
+var html = STORE.map(function(g){
+  var rows = g.rows.map(function(r){
+    var bar = '<div class="bar"><div class="k">'+r[0]+'<small>'+r[1]+'</small></div>'+
+      '<div class="track"><i class="'+r[3]+'" style="--w:'+Math.min(100,r[4]*100).toFixed(1)+'%"></i><span class="mark" style="--m:calc('+(r[5]*100)+'% - 1.5px)" data-l="'+r[6]+'"></span></div>'+
+      '<div class="v mono '+r[3]+'">'+r[2]+'</div></div>';
+    var act = r[7]
+      ? '<div class="do act"><span class="ic">→</span><div><b>'+r[7][0]+'</b><br>'+r[7][1]+'</div></div>'
+      : '<div class="do ok"><span class="ic">✓</span><div>On track · keep going</div></div>';
+    return bar + act;
+  }).join('');
+  return '<div class="grp"><div class="gh">'+g.g+'</div><div class="gh dh">What to do</div>'+rows+'</div>';
+}).join('');
+document.getElementById('store').innerHTML = html;
+
+// Stylists: same cells as the live planGrid (Target, New bills, Repeat bills, UPT, NPS, Fit, Today)
+var STY = [
+  {n:'Deepak Thapa', p:[161,'good'], nb:[14,9,'good'], rb:[6,5,'good'], upt:['2.00','warn'], nps:['–','na',''], fit:['–','na',''], today:{amt:'₹13.5k', items:['Add 1 piece to every bill']}},
+  {n:'Sahadat Ali Ahmed', p:[83,'warn'], nb:[16,21,'warn'], rb:[15,19,'warn'], upt:['2.44','good'], nps:['100','good','2 replies'], fit:['100%','good','1 reply'], today:{amt:'₹22.5k', items:['2 new + 2 repeat bills','22 calls']}},
+  {n:'Sarjan Yadav', p:[71,'bad'], nb:[15,21,'bad'], rb:[13,19,'bad'], upt:['2.00','warn'], nps:['100','good','3 replies'], fit:['100%','good','2 replies'], today:{amt:'₹22.5k', items:['2 new + 2 repeat bills','22 calls','Add 1 piece to every bill']}},
+  {n:'Shaheen Praveen', p:[61,'bad'], nb:[12,21,'bad'], rb:[11,19,'bad'], upt:['1.90','warn'], nps:['50','warn','2 replies'], fit:['100%','good','1 reply'], today:{amt:'₹22.5k', items:['3 new + 2 repeat bills','22 calls'], note:'Call back 1 passive NPS customer'}}
+];
+function cell(v,s,sm){ return '<td class="'+s+'">'+v+(sm?'<small>'+sm+'</small>':'')+'</td>'; }
+function bills(b){ var left=b[1]-b[0]; return cell(b[0]+'/'+b[1], b[2], left>0? left+' to go':'done'); }
+document.getElementById('sty').innerHTML = STY.map(function(t){
+  var td = '<td class="td"><span class="a mono">'+t.today.amt+'</span>'+t.today.items.map(function(i){return '<span>'+i+'</span>';}).join('')+(t.today.note?'<span class="x">'+t.today.note+'</span>':'')+'</td>';
+  return '<tr><td class="l">'+t.n+'</td>'+cell(t.p[0]+'%',t.p[1])+bills(t.nb)+bills(t.rb)+cell(t.upt[0],t.upt[1])+cell(t.nps[0],t.nps[1],t.nps[2])+cell(t.fit[0],t.fit[1],t.fit[2])+td+'</tr>';
+}).join('');
+})();
+</script>
+</body>
+</html>
