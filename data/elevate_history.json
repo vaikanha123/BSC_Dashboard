@@ -1503,44 +1503,44 @@
 {
 "store": "Andheri",
 "cohort": "LTR",
-"value": 0.0249,
-"earned": -95738,
-"based": "33 repeat customers (x2.38 to month end) / base 3160"
+"value": 0.02547,
+"earned": -82942,
+"based": "33 repeat customers (x2.38 to month end) / base 3090"
 },
 {
 "store": "Whitefield",
 "cohort": "LTR",
-"value": 0.037,
-"earned": -44395,
-"based": "34 repeat customers (x2.38 to month end) / base 2191"
+"value": 0.03808,
+"earned": -26685,
+"based": "34 repeat customers (x2.38 to month end) / base 2129"
 },
 {
 "store": "Gurugram",
 "cohort": "LTR",
-"value": 0.01866,
-"earned": -62958,
-"based": "54 repeat customers (x2.38 to month end) / base 6902"
+"value": 0.01884,
+"earned": -54335,
+"based": "54 repeat customers (x2.38 to month end) / base 6835"
 },
 {
 "store": "Vegas Dwarka",
 "cohort": "LTR",
-"value": 0.02682,
-"earned": -76543,
-"based": "12 repeat customers (x2.38 to month end) / base 1067"
+"value": 0.02786,
+"earned": -70185,
+"based": "12 repeat customers (x2.38 to month end) / base 1027"
 },
 {
 "store": "Select City",
 "cohort": "LTR",
-"value": 0.02522,
-"earned": -162667,
-"based": "30 repeat customers (x2.38 to month end) / base 2837"
+"value": 0.02607,
+"earned": -144209,
+"based": "30 repeat customers (x2.38 to month end) / base 2744"
 },
 {
 "store": "Jaipur",
 "cohort": "LTR",
-"value": 0.02567,
-"earned": 72134,
-"based": "32 repeat customers (x2.38 to month end) / base 2973"
+"value": 0.0262,
+"earned": 81678,
+"based": "32 repeat customers (x2.38 to month end) / base 2913"
 },
 {
 "store": "Mall of India",
