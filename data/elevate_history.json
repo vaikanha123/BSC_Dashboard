@@ -1838,5 +1838,189 @@
 "earned": -153955,
 "based": "20 new sales / 70 new walk-ins"
 }
+],
+"2026-12-19": [
+{
+"store": "Mall of India",
+"cohort": "NPS",
+"value": null,
+"earned": 0,
+"based": "0 replies: 0 promoters, 0 detractors"
+},
+{
+"store": "Gurugram",
+"cohort": "NPS",
+"value": null,
+"earned": 0,
+"based": "0 replies: 0 promoters, 0 detractors"
+},
+{
+"store": "Ambience VK",
+"cohort": "NPS",
+"value": null,
+"earned": 0,
+"based": "0 replies: 0 promoters, 0 detractors"
+},
+{
+"store": "Palassio",
+"cohort": "NPS",
+"value": null,
+"earned": 0,
+"based": "0 replies: 0 promoters, 0 detractors"
+},
+{
+"store": "Andheri",
+"cohort": "LTR",
+"value": 0.02478,
+"earned": -143294,
+"based": "48 repeat customers (x1.63 to month end) / base 3160"
+},
+{
+"store": "Whitefield",
+"cohort": "LTR",
+"value": 0.035,
+"earned": -110925,
+"based": "47 repeat customers (x1.63 to month end) / base 2191"
+},
+{
+"store": "Gurugram",
+"cohort": "LTR",
+"value": 0.01702,
+"earned": -197825,
+"based": "72 repeat customers (x1.63 to month end) / base 6902"
+},
+{
+"store": "Vegas Dwarka",
+"cohort": "LTR",
+"value": 0.0367,
+"earned": -61768,
+"based": "24 repeat customers (x1.63 to month end) / base 1067"
+},
+{
+"store": "Select City",
+"cohort": "LTR",
+"value": 0.0253,
+"earned": -235691,
+"based": "44 repeat customers (x1.63 to month end) / base 2837"
+},
+{
+"store": "Jaipur",
+"cohort": "LTR",
+"value": 0.0225,
+"earned": 7162,
+"based": "41 repeat customers (x1.63 to month end) / base 2973"
+},
+{
+"store": "Mall of India",
+"cohort": "UPT",
+"value": 2.02128,
+"earned": -99646,
+"based": "141 bills"
+},
+{
+"store": "Andheri",
+"cohort": "UPT",
+"value": 3.49474,
+"earned": 222230,
+"based": "95 bills"
+},
+{
+"store": "LakeShore",
+"cohort": "UPT",
+"value": 2.91803,
+"earned": 148079,
+"based": "61 bills"
+},
+{
+"store": "Vegas Dwarka",
+"cohort": "UPT",
+"value": 2.34,
+"earned": 106067,
+"based": "50 bills"
+},
+{
+"store": "Ambience VK",
+"cohort": "UPT",
+"value": 2.3871,
+"earned": -84785,
+"based": "124 bills"
+},
+{
+"store": "Select City",
+"cohort": "UPT",
+"value": 2.42466,
+"earned": 19926,
+"based": "73 bills"
+},
+{
+"store": "Mall of India",
+"cohort": "Conversion",
+"value": 0.21269,
+"earned": -540862,
+"based": "57 new sales / 268 new walk-ins"
+},
+{
+"store": "Andheri",
+"cohort": "Conversion",
+"value": 0.68966,
+"earned": 0,
+"based": "40 new sales / 58 new walk-ins"
+},
+{
+"store": "Whitefield",
+"cohort": "Conversion",
+"value": 0.25926,
+"earned": -101540,
+"based": "35 new sales / 135 new walk-ins"
+},
+{
+"store": "LakeShore",
+"cohort": "Conversion",
+"value": 0.14226,
+"earned": -71686,
+"based": "34 new sales / 239 new walk-ins"
+},
+{
+"store": "Gurugram",
+"cohort": "Conversion",
+"value": 0.62,
+"earned": 0,
+"based": "31 new sales / 50 new walk-ins"
+},
+{
+"store": "Vegas Dwarka",
+"cohort": "Conversion",
+"value": 0.19008,
+"earned": -76068,
+"based": "23 new sales / 121 new walk-ins"
+},
+{
+"store": "Ambience VK",
+"cohort": "Conversion",
+"value": 0.29778,
+"earned": 0,
+"based": "67 new sales / 225 new walk-ins"
+},
+{
+"store": "Select City",
+"cohort": "Conversion",
+"value": 0.19014,
+"earned": -190408,
+"based": "27 new sales / 142 new walk-ins"
+},
+{
+"store": "Palassio",
+"cohort": "Conversion",
+"value": 0.21681,
+"earned": -172481,
+"based": "49 new sales / 226 new walk-ins"
+},
+{
+"store": "Jaipur",
+"cohort": "Conversion",
+"value": 0.27778,
+"earned": -167128,
+"based": "20 new sales / 72 new walk-ins"
+}
 ]
 }
