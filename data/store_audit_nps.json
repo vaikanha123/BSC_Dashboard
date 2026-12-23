@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Last refreshed: 2026-11-26 10:14:15 (data for 2026-11-25))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-23 13:09 (data for 2026-12-23))",
  "months": [
   {
    "key": "2026-09",
@@ -15,6 +15,11 @@
    "key": "2026-11",
    "label": "Nov",
    "range": "1–25 Nov"
+  },
+  {
+   "key": "2026-12",
+   "label": "Dec",
+   "range": "19–23 Dec"
   }
  ],
  "stores": {
@@ -84,6 +89,11 @@
     12,
     1,
     4
+   ],
+   "2026-12": [
+    1,
+    1,
+    0
    ]
   },
   "Sky City Borivali": {
@@ -101,6 +111,11 @@
     13,
     0,
     3
+   ],
+   "2026-12": [
+    1,
+    0,
+    0
    ]
   },
   "Viviana Mall": {
@@ -152,6 +167,11 @@
     15,
     1,
     3
+   ],
+   "2026-12": [
+    1,
+    1,
+    0
    ]
   },
   "KNK Chennai": {
@@ -203,6 +223,11 @@
     8,
     1,
     3
+   ],
+   "2026-12": [
+    1,
+    0,
+    0
    ]
   },
   "R.K. Salai": {
@@ -368,6 +393,11 @@
     4,
     0,
     2
+   ],
+   "2026-12": [
+    1,
+    0,
+    0
    ]
   },
   "Sharath City": {
@@ -384,6 +414,11 @@
    "2026-11": [
     6,
     1,
+    0
+   ],
+   "2026-12": [
+    1,
+    0,
     0
    ]
   },
@@ -436,6 +471,11 @@
     9,
     2,
     1
+   ],
+   "2026-12": [
+    1,
+    0,
+    0
    ]
   },
   "Shakespear Sarani": {
@@ -470,6 +510,11 @@
     10,
     1,
     1
+   ],
+   "2026-12": [
+    0,
+    1,
+    0
    ]
   },
   "Sindhu Bhavan Marg": {
@@ -487,6 +532,11 @@
     18,
     7,
     3
+   ],
+   "2026-12": [
+    0,
+    1,
+    0
    ]
   },
   "Ambience Vasnt Kunj": {
@@ -589,6 +639,11 @@
     8,
     0,
     1
+   ],
+   "2026-12": [
+    2,
+    0,
+    0
    ]
   },
   "Vegas Mall Dwarka": {
@@ -1858,6 +1913,22 @@
      "+919930646212",
      "Paramount Dress Pants - Navy (Navy / 34)"
     ]
+   ],
+   "2026-12": [
+    [
+     1,
+     "2026-12-21",
+     "IND-467558",
+     "+919820028255",
+     "Tile Printed Shirt - Blue & Pink; Polka Dot Printed Shirt - Purple & Blue"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-430735",
+     "+61405855355",
+     "ESQUIRE - SOKTAS BESPOKE; KINGSTON - 50429 SOKTAS BESPOKE; LUXOR - 50283 SOKTAS BESPOKE; OLDYORK - 1187 SOKTAS BESPOKE; Markwell - Manhattan Farbriano Bespoke; Soktas Dobby Shirt - Yellow; Riviera Cotton Linen Popover Shirt - Black (Black / 38); Wrinkle-free Bamboo-Blend Twill Shirt - Green"
+    ]
    ]
   },
   "Sky City Borivali": {
@@ -2383,6 +2454,15 @@
      "IND-458055",
      "+919920913348",
      "2-Ply Soft Herringbone Shirt - White"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-22",
+     "IND-473632",
+     "+919136580856",
+     "Luxe Journey Zipper Hoodie - Black (Black / S)"
     ]
    ]
   },
@@ -3696,6 +3776,22 @@
      "+919844464413",
      "Stonebridge Cotton Dobby Shacket - Olive (Olive / 40); Signature Flat Knit Long Sleeve  Polo - Black (Black / M)"
     ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-22",
+     "IND-472101",
+     "+919844083342",
+     "Signature Flat Knit Long Sleeve Polo T-shirt - Navy (Navy / S); Grey & Maroon Micro Print Shirt (Grey / 38); Mason Linen Cotton Shacket - Ecru (Ecru / 38); Blue Wrinkle-Free Bamboo Blend Satin Shirt (Blue / 38); Signature Flat Knit Long Sleeve  Polo - Maroon (Maroon / S); Signature Flat Knit Long Sleeve  Polo - Beige (Beige / S); Signature Flat Knit Long Sleeve  Polo - Charcoal Grey (Charcoal Grey / S)"
+    ],
+    [
+     1,
+     "2026-12-23",
+     "IND-469162",
+     "+919442240437",
+     "Markwell - Manhattan Farbriano Bespoke; Soktas Royal Oxford Shirt - Blue; Exquisite Blended Wool Dress Pants - Dark Grey (Dark Grey / 34); Langston Twill Dress Pants - Navy (Navy / 34); Flux 4-way Stretch Dress Pants - Jet Black (Jet Black / 34); Soktas Striped Dobby Shirt - White; Flux 4-way Stretch Dress Pants - Navy (Navy / 34); Matong - Manhattan Farbriano Bespoke; Munich - Manhattan Farbriano Bespoke; Lorenzo Twill Dress Pants - Mid Grey (Mid Grey / 34); Marleston - Manhattan Farbriano Bespoke"
+    ]
    ]
   },
   "KNK Chennai": {
@@ -4853,6 +4949,15 @@
      "IND-457801",
      "+919820083704",
      "Brick Linen Lyocell Shirt (RUST / 38); Mauve Linen Lyocell Shirt (LAVENDER / 38)"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-22",
+     "IND-473658",
+     "+917400452674",
+     "Luxe Cotton Oversized T-shirt - Charcoal Grey (Charcoal / M); Signature Classic Button Polo - Olive (Olive / L)"
     ]
    ]
   },
@@ -7977,6 +8082,15 @@
      "+918320137348",
      "Luxe Supima Cotton T-shirt - Black (Black / M); Luxe Supima Cotton T-shirt - White (White / M)"
     ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-23",
+     "IND-473682",
+     "+918655995194",
+     "Ridgeway Overdyed Twill Shacket - Navy (Navy / 38); Luxe Supima Cotton T-shirt - White (White / M); The Norwood 100% Linen Casual Blazer - Navy (Navy / 38)"
+    ]
    ]
   },
   "Sharath City": {
@@ -8320,6 +8434,15 @@
      "IND-456968",
      "+919705764264",
      "Lyocell Wool Stretch Johnny Polo - Maroon (Maroon / S)"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-22",
+     "IND-473652",
+     "+917304452380",
+     "Black Wrinkle-Free Bamboo Blend Satin Shirt (Black / 36); Black Wrinkle-Free Bamboo Blend Satin Shirt (Black / 40); Blue Wrinkle-Free Stretch Twill Shirt (Blue / 36); Wrinkle-free Bamboo-Blend Twill Shirt - Navy; Pink Wrinkle-Free Stretch Twill Shirt (Pink / 36); White Wrinkle-Free Stretch Twill Shirt (White / 36) x2"
     ]
    ]
   },
@@ -9542,6 +9665,15 @@
      "+918766448601",
      "Flux 4-way Stretch Dress Pants - Grey (Grey / 44); Wrinkle-Free Oxford Shirt - Blue"
     ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-22",
+     "IND-473701",
+     "+918828253773",
+     "Giza Cotton Blue & Pink Striped Shirt (blue & pink / 38); Navy Wrinkle-Free Stretch Twill Shirt (Navy / 38)"
+    ]
    ]
   },
   "Shakespear Sarani": {
@@ -10314,6 +10446,15 @@
      "+919849350532",
      "Cotton Twill Shirt - Blue & White"
     ]
+   ],
+   "2026-12": [
+    [
+     1,
+     "2026-12-19",
+     "IND-471412",
+     "+919642820089",
+     "Sunscape Relaxed Linen Pants - White (White / 36); Grey Washed Half-Sleeve Twill Shirt (Grey / 42)"
+    ]
    ]
   },
   "Sindhu Bhavan Marg": {
@@ -10937,6 +11078,15 @@
      "IND-460405",
      "+919824072063",
      "Signature Classic Button Polo - Black (Black / M); Tailored 4-Way Stretch Nylon Smart Pants - Navy (Navy / 32)"
+    ]
+   ],
+   "2026-12": [
+    [
+     1,
+     "2026-12-22",
+     "IND-465547",
+     "+919825114073",
+     "Sunscape Relaxed Linen Pants - Dark Grey (Dark Grey / 32); Nomad Mid-Rise Lounge Pants - Grey (Grey / 32); 100% Linen Shirt - Rust; Sunscape Relaxed Linen Pants - Navy (Navy / 32)"
     ]
    ]
   },
@@ -12126,6 +12276,22 @@
      "IND-459512",
      "+917991206605",
      "Giza Cotton Maroon Micro Houndstooth Shirt (Maroon / 38)"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-23",
+     "IND-473650",
+     "+918874999522",
+     "Pink Bold Twill Cotton-Lyocell Shirt (Pink / 38)"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-471283",
+     "+917717774577",
+     "White Oxford Uniform Shirt - MTM"
     ]
    ]
   },

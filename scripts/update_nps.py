@@ -1,11 +1,25 @@
-"""Store-wise NPS by month from the WhatsApp survey Google Sheet ("bombay_shirt_company_whatsapp_data",
+"""Store-wise NPS and fit assessment by month from the WhatsApp survey Google Sheets.
+
+Since 2026-12-17 the surveys run on Bitespeed. Replies land in the "Bombay Shirts - NPS" sheet
+(1PkVCh4ILiRdBa6mykYqAjQxfpw45hhBuwO3F4f0pLSQ, tab Sheet1), pulled with the Google Sheets connector
+(get_spreadsheet with includeGridData on 'Sheet1!A1:P20000'; get_values also works, but a short result is
+shown instead of saved as a file):
+
+  python scripts/update_nps.py --bitespeed-json <saved result> --sales <MTD sales csv>
+
+It has no campaign: the answer decides the survey (user's rule, 2026-12-23, also in the sheet's Sheet2).
+Not likely / Neutral / Very likely = NPS; Not satisfied / Very satisfied = fit assessment, which so has
+no neutral answer. The sheet lists the products of the surveyed order, so a reply goes to the customer's
+order (email match) holding those products; the D-3 rule below only decides when none does. (The sheet's
+"WorkFlow ID" is the Shopify order ID, which the sales report does not carry.) Months with no reply in
+the sheets given are kept as stored, so the old sheet below is no longer needed for a daily run.
+
+The WebEngage sheet used until 2026-11-25 (--sheet-json) is "bombay_shirt_company_whatsapp_data" (
 1U0-PZ33Tq2IICmv0_QCGUDHjrq5bLJG1qUMXVKC8cZU, tab Sheet1). The sheet is refreshed every morning by
 HO with one row per button reply; it is not link-shared, so it is pulled with the Google Sheets
-connector (get_values 'Sheet1!A1:M5000'), whose oversized result is saved as a JSON file:
+connector (get_values 'Sheet1!A1:M5000'), whose oversized result is saved as a JSON file.
 
-  python scripts/update_nps.py --sheet-json <saved get_values result> --sales <MTD sales csv>
-
-The sheet has no store or order. A response is put against the POS location of the customer's
+That sheet has no store or order. A response is put against the POS location of the customer's
 order, matched by email: the customer's latest order placed at least 3 days before the response
 (D-3, the user's call on 2026-10-30), else their latest order on or before the response date. The
 NPS_Fit_Assessment workbook (Notes tab) used 7 days; Sep 2026 stays frozen on that rule. When a customer answers more than once for the same order,
@@ -93,6 +107,13 @@ def counted_slot(slot, orders, day):
     return slot
 SHEET_HEAD = ['user_id', 'campaign_id', 'event_date', 'event_name', 'button_label', 'button_type',
               'response_time', 'email', 'first_name', 'last_name', 'phone']
+PRODUCTS = len(SHEET_HEAD)       # load_bitespeed() rows carry the surveyed order's products after those columns
+IST = dt.timedelta(hours=5, minutes=30)
+BITESPEED_NEED = ['event_date', 'button_label', 'email', 'first_name', 'last_name', 'phone', 'Product Name']
+# The answer decides the survey: Neutral is an NPS answer only (see the docstring).
+BITESPEED_LABELS = {'not likely': (NPS_CAMPAIGN, 'Not likely'), 'neutral': (NPS_CAMPAIGN, 'Neutral'),
+                    'very likely': (NPS_CAMPAIGN, 'Very likely'), 'not satisfied': (FIT_CAMPAIGN, 'Not satisfied'),
+                    'very satisfied': (FIT_CAMPAIGN, 'Very satisfied')}
 
 
 def main_checkout():
@@ -187,8 +208,29 @@ def load_order_details(sales, seeds):
     return {r['order']: r for r in det.to_dict('records')}
 
 
-def match(orders, resp_day):
-    """The customer's latest order placed >= MIN_GAP_DAYS days before the response, else latest on/before it."""
+def squash(s):
+    return ' '.join(s.lower().split())
+
+
+def product_overlap(surveyed, products):
+    """Share of an order's product titles (an order_details "products" cell) named in the surveyed list."""
+    labels = [re.sub(r' x\d+$', '', x) for x in products.split('; ') if x]
+    titles = {re.sub(r' \([^()]*\)$', '', x): x for x in labels}      # title without its variant -> full label
+    if not titles:
+        return 0
+    return sum(squash(t) in surveyed or squash(x) in surveyed for t, x in titles.items()) / len(titles)
+
+
+def match(orders, resp_day, surveyed='', details=None):
+    """The customer's order holding the surveyed products, when the sheet names them. Otherwise (or to split a
+    tie) the latest order placed >= MIN_GAP_DAYS days before the response, else the latest on/before it."""
+    if surveyed and details:
+        surveyed = squash(surveyed)
+        found = [(product_overlap(surveyed, details.get(x[1], {}).get('products', '')), x)
+                 for x in orders if x[0] <= resp_day]
+        best = max((f for f, _ in found), default=0)
+        if best > 0:
+            orders = [x for f, x in found if f == best]
     cutoff = (dt.date.fromisoformat(resp_day) - dt.timedelta(days=MIN_GAP_DAYS)).isoformat()
     early = [x for x in orders if x[0] <= cutoff]
     if early:
@@ -201,14 +243,62 @@ def load_sheet(path):
     with open(path, encoding='utf-8') as f:
         values = json.load(f)['values']
     head = [h.strip() for h in values[0][:len(SHEET_HEAD)]]
-    if head != SHEET_HEAD:
+    if head[1:] != SHEET_HEAD[1:] or head[0] not in ('user_id', ''):     # A1 has been blank since 2026-11-26
         sys.exit('STOP: survey sheet columns changed: %s' % head)
     stamp = next((c for c in values[0][len(SHEET_HEAD):] if 'refreshed' in c.lower()), '')
     rows = [r + [''] * (len(SHEET_HEAD) - len(r)) for r in values[1:] if r and len(r) > 6]
     return rows, stamp
 
 
-def build(rows, by_email, campaign=NPS_CAMPAIGN, slots=SLOT):
+def load_bitespeed(path):
+    """The Bitespeed sheet's replies in the old sheet's row shape (dates in IST, response_time in UTC as there),
+    plus the surveyed products. Bitespeed shows an underscore in an email as a space; it is put back."""
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if 'values' in data:             # get_values
+        values = data['values']
+    else:                            # get_spreadsheet with includeGridData
+        grid = data.get('content', data)['sheets'][0]['data'][0].get('rowData', [])
+        values = [[c.get('formattedValue', '') for c in r.get('values', [])] for r in grid]
+    if not values:
+        sys.exit('STOP: the Bitespeed sheet came back empty')
+    head = [h.strip() for h in values[0]]
+    missing = [c for c in BITESPEED_NEED if c not in head]
+    if missing:
+        sys.exit('STOP: Bitespeed sheet columns missing: %s (has %s)' % (missing, head))
+    ix = {c: head.index(c) for c in BITESPEED_NEED}
+    rows, unknown = [], collections.Counter()
+    for v in values[1:]:
+        g = {c: (v[i].strip() if i < len(v) else '') for c, i in ix.items()}
+        if not g['event_date'] and not g['button_label']:
+            continue
+        hit = BITESPEED_LABELS.get(squash(g['button_label']))
+        if not hit:
+            unknown[g['button_label']] += 1
+            continue
+        try:
+            utc = dt.datetime.strptime(g['event_date'][:19], '%Y-%m-%dT%H:%M:%S')
+        except ValueError:
+            sys.exit('STOP: Bitespeed event_date is not an ISO timestamp: %r' % g['event_date'])
+        phone = '+' + g['phone'] if g['phone'].isdigit() else g['phone']
+        rows.append(['', hit[0], (utc + IST).strftime('%Y-%m-%d'), '', hit[1], '',
+                     utc.strftime('%Y-%m-%d %H:%M:%S'), g['email'].replace(' ', '_'), g['first_name'], g['last_name'], phone,
+                     g['Product Name']])
+    if unknown:
+        print('WARNING: Bitespeed answers not counted (unknown button): %s' % dict(unknown))
+    last = max((r[6] for r in rows), default='')
+    stamp = ''
+    if last:
+        t = dt.datetime.strptime(last, '%Y-%m-%d %H:%M:%S') + IST
+        stamp = 'Bitespeed, last reply: %s (data for %s)' % (t.strftime('%Y-%m-%d %H:%M'), t.strftime('%Y-%m-%d'))
+    return rows, stamp
+
+
+def match_row(r, by_email, details):
+    return match(by_email.get(r[7].strip().lower(), []), r[2][:10], r[PRODUCTS] if len(r) > PRODUCTS else '', details)
+
+
+def build(rows, by_email, campaign=NPS_CAMPAIGN, slots=SLOT, details=None):
     """Counts [promoters, neutral, detractors] per (month, POS location or channel), latest answer per order."""
     latest = {}
     report = collections.Counter()
@@ -218,7 +308,7 @@ def build(rows, by_email, campaign=NPS_CAMPAIGN, slots=SLOT):
         day, email = r[2][:10], r[7].strip().lower()
         if day[:7] < FIRST_MONTH:
             continue
-        m = match(by_email.get(email, []), day)
+        m = match_row(r, by_email, details)
         pos = m[2] if m else None
         key = (email, m[1] if m else None)
         if key in latest:
@@ -255,7 +345,7 @@ def raw_rows(rows, by_email, details, mk, campaign=NPS_CAMPAIGN, slots=SLOT):
         if r[1] != campaign or r[4] not in slots or r[2][:7] != mk:
             continue
         day, email = r[2][:10], r[7].strip().lower()
-        m = match(by_email.get(email, []), day)
+        m = match_row(r, by_email, details)
         key = (email, m[1] if m else None)
         if key not in latest or latest[key][0] < r[6]:     # as build(): a same-second repeat keeps the first
             latest[key] = (r[6], i)
@@ -322,10 +412,12 @@ def write_audit_nps(counts, dates, source, detail=None, path=NPS_JSON, key='nps'
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:
             old = json.load(f)
-    months = [m for m in old['months'] if m['key'] in FROZEN_MONTHS]
-    stores = {s: {mk: c for mk, c in v.items() if mk in FROZEN_MONTHS} for s, v in old['stores'].items()}
-    # Per-reply detail (order, phone, products): frozen months keep theirs, the rest come from this run.
-    keep = {s: {mk: r for mk, r in v.items() if mk in FROZEN_MONTHS} for s, v in old.get('detail', {}).items()}
+    # Frozen months, and months with no reply in the sheets given, stay as stored.
+    kept = lambda mk: mk in FROZEN_MONTHS or mk not in counts
+    months = [m for m in old['months'] if kept(m['key'])]
+    stores = {s: {mk: c for mk, c in v.items() if kept(mk)} for s, v in old['stores'].items()}
+    # Per-reply detail (order, phone, products): kept months keep theirs, the rest come from this run.
+    keep = {s: {mk: r for mk, r in v.items() if kept(mk)} for s, v in old.get('detail', {}).items()}
     for mk, by_store in (detail or {}).items():
         if mk not in FROZEN_MONTHS:
             for s, r in by_store.items():
@@ -393,7 +485,9 @@ def write_seed_nps(html, counts, dates):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--sheet-json', required=True, help="saved Sheets-connector get_values result for 'Sheet1!A1:M5000'")
+    ap.add_argument('--bitespeed-json', help="saved get_spreadsheet / get_values result of the Bitespeed sheet, 'Sheet1!A1:P20000'")
+    ap.add_argument('--sheet-json', help="saved get_values result of the old WebEngage sheet, 'Sheet1!A1:M5000' "
+                                         "(only to rebuild months up to Nov 2026)")
     ap.add_argument('--sales', help='month-to-date sales CSV, added to the order history')
     ap.add_argument('--seed', nargs='*', default=[], help='older sales report CSVs to add to the order history')
     ap.add_argument('--html', default=os.path.join(ROOT, 'index.html'))
@@ -401,17 +495,23 @@ def main():
     ap.add_argument('--counts-out', help='write per-month counts per POS location (incl. Online) to this JSON file')
     a = ap.parse_args()
 
-    rows, stamp = load_sheet(a.sheet_json)
-    print('survey sheet: %d rows. %s' % (len(rows), stamp))
+    if not (a.bitespeed_json or a.sheet_json):
+        ap.error('give --bitespeed-json (and/or --sheet-json)')
+    rows, stamp = [], ''
+    for path, load in ((a.sheet_json, load_sheet), (a.bitespeed_json, load_bitespeed)):
+        if path:
+            got, stamp = load(path)
+            rows += got
+            print('%s: %d rows. %s' % ('Bitespeed sheet' if load is load_bitespeed else 'WebEngage sheet', len(got), stamp))
     by_email = load_order_history(a.sales, a.seed)
-    counts, dates, report = build(rows, by_email)
+    details = load_order_details(a.sales, a.seed)
+    counts, dates, report = build(rows, by_email, details=details)
     if not counts:
         sys.exit('STOP: no NPS responses from %s on in the sheet' % FIRST_MONTH)
-    details = load_order_details(a.sales, a.seed)
     detail = {mk: nps_detail(raw_rows(rows, by_email, details, mk)) for mk in counts if mk not in FROZEN_MONTHS}
     source = 'WhatsApp survey sheet (%s)' % (stamp or 'refresh time not shown')
     data = write_audit_nps(counts, dates, source, detail)
-    fcounts, fdates, freport = build(rows, by_email, FIT_CAMPAIGN, FIT_SLOT)
+    fcounts, fdates, freport = build(rows, by_email, FIT_CAMPAIGN, FIT_SLOT, details)
     fdetail = {mk: nps_detail(raw_rows(rows, by_email, details, mk, FIT_CAMPAIGN, FIT_SLOT), FIT_SLOT)
                for mk in fcounts if mk not in FROZEN_MONTHS}
     fit = write_audit_nps(fcounts, fdates, source, fdetail, FIT_JSON, 'fit')
