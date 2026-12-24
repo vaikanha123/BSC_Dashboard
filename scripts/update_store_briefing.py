@@ -371,12 +371,12 @@ def build_store(store, sub, tg, ff, ctx, last_day, d_el, d_in, prev_audit):
 
 def load_returns(index_path, month):
     """This month's refunds and credit notes by store from index.html (SEED_REFUNDS / SEED_CN), or
-    None when the month has neither. 'through' is the earlier of the two files' last processed
-    date, so revenue can be taken over the same days."""
+    None when the month has neither. 'through' holds each file's own last processed date: the two can
+    arrive weeks apart, so each is rated against revenue over its own days."""
     with open(index_path, encoding='utf-8') as f:
         content = f.read()
     key = MONTHS[int(month[5:]) - 1] + '-' + month[:4]
-    out, throughs = {'reasons': {}}, []
+    out = {'reasons': {}, 'through': {}}
     for kind, const in (('refund', 'SEED_REFUNDS'), ('cn', 'SEED_CN')):
         try:
             m = extract_const(content, const)['byMonth'].get(key)
@@ -403,20 +403,19 @@ def load_returns(index_path, month):
         tot = sum(reasons.values())
         top = max(reasons, key=reasons.get) if reasons else None
         out['reasons'][kind] = (REASON_NAMES.get(top), reasons[top] / tot) if top and tot else (None, 0)
-        throughs.append(m.get('through'))
-    out['through'] = min(throughs) if all(throughs) else None
+        out['through'][kind] = m.get('through')
     return out
 
 
-def store_reasons(why, net_why, returns, store, r, net_cn):
+def store_reasons(why, why_rate, net_why, returns, store, r, net_cn):
     """(sentence on why the store's refunds + CNs are high, its main reason, order no. if one order is
     ONE_OFF_SHARE or more of the total). ('', None, None) when the files carry no per-store reasons."""
-    both, rev = r['refund'] + r['cn'], r['rev']
+    both = r['refund'] + r['cn']
     if not why or not both:
         return '', None, None
     ranked = sorted(why.items(), key=lambda kv: -kv[1])
     main, main_amt = ranked[0]
-    parts = [f"{main} {inr(main_amt)} ({pct(main_amt / both)} of it; {main_amt / rev * 100:.1f}% of revenue against "
+    parts = [f"{main} {inr(main_amt)} ({pct(main_amt / both)} of it; {why_rate[main] * 100:.1f}% of revenue against "
              f"{net_why.get(main, 0) * 100:.1f}% across stores)"]
     parts += [f"{w} {inr(a)} ({pct(a / both)})" for w, a in ranked[1:3] if a / both >= 0.1]
     line = ('Why: ' if main_amt / both >= MAIN_REASON_SHARE else 'Why: no single reason stands out; ') + ', then '.join(parts) + '.'
@@ -436,7 +435,7 @@ def store_reasons(why, net_why, returns, store, r, net_cn):
         w = max(ws, key=ws.get).replace('cancelled orders', 'cancelled order')
         if a / both >= ONE_OFF_SHARE:
             one_off = o
-            rest = {k: (r[k] - by[k]) / rev for k in ('refund', 'cn')}
+            rest = {k: (r[k] - by[k]) / r['rev'][k] for k in ('refund', 'cn')}
             below = rest['refund'] <= REFUND_LIMIT and rest['cn'] <= net_cn
             line += (f" One order, {o} ({w}, {inr(a)}), is {pct(a / both)} of the total; without it refunds are "
                      f"{rest['refund'] * 100:.1f}% and credit notes {rest['cn'] * 100:.1f}% of revenue"
@@ -447,54 +446,55 @@ def store_reasons(why, net_why, returns, store, r, net_cn):
 
 
 def returns_watch(stores, subs, returns, last_day):
-    """Adds 'returns' to each store's briefing and returns (through, all-store rate, stores to call
-    out worst first). Rates are refunds / credit notes as a % of the store's own revenue over the
-    days the refund and CN files cover, against the same rate across all briefing stores."""
-    through = min(returns['through'] or last_day.isoformat(), last_day.isoformat())
+    """Adds 'returns' to each store's briefing and returns ({'refund': through, 'cn': through}, all-store
+    rate, stores to call out worst first). Refunds are a % of the store's own revenue over the days the
+    refund file covers, credit notes over the days the CN file covers, each against the same rate across
+    all briefing stores; the combined rate is the sum of the two."""
+    kinds = ('refund', 'cn')
+    through = {k: min(returns['through'][k] or last_day.isoformat(), last_day.isoformat()) for k in kinds}
     rows = {}
     for store, sub in subs.items():
-        rows[store] = {'rev': float(sub[sub['Day_str'] <= through]['Revenue'].sum()),
+        rows[store] = {'rev': {k: float(sub[sub['Day_str'] <= through[k]]['Revenue'].sum()) for k in kinds},
                        'refund': returns['refund']['amt'].get(store, 0), 'cn': returns['cn']['amt'].get(store, 0),
                        'refundCount': returns['refund']['cnt'].get(store, 0), 'cnCount': returns['cn']['cnt'].get(store, 0)}
-    tot_rev = sum(r['rev'] for r in rows.values())
-    if not tot_rev:
+    tot_rev = {k: sum(r['rev'][k] for r in rows.values()) for k in kinds}
+    if not all(tot_rev.values()):
         return through, None, []
-    net = {k: sum(r[k] for r in rows.values()) / tot_rev for k in ('refund', 'cn')}
+    net = {k: sum(r[k] for r in rows.values()) / tot_rev[k] for k in kinds}
     net_all = net['refund'] + net['cn']
     # Reasons per store, refunds and CNs together, and the all-store rate of each reason
-    store_why = {s: {} for s in rows}
+    store_why, store_why_rate, net_why = {s: {} for s in rows}, {s: {} for s in rows}, {}
     for s in rows:
-        for k in ('refund', 'cn'):
+        for k in kinds:
             for why, a in returns[k]['why'].get(s, {}).items():
                 store_why[s][why] = store_why[s].get(why, 0) + a
-    net_why = {}
-    for s in rows:
-        for why, a in store_why[s].items():
-            net_why[why] = net_why.get(why, 0) + a / tot_rev
-    day = datetime.date.fromisoformat(through)
-    period = f"1–{day.day} {MONTHS[day.month - 1]}"
+                if rows[s]['rev'][k]:
+                    store_why_rate[s][why] = store_why_rate[s].get(why, 0) + a / rows[s]['rev'][k]
+                net_why[why] = net_why.get(why, 0) + a / tot_rev[k]
+    span = {k: f"1–{int(through[k][8:])} {MONTHS[int(through[k][5:7]) - 1]}" for k in kinds}
+    period = span['cn'] if span['cn'] == span['refund'] else f"{span['refund']} (refunds) and {span['cn']} (credit notes)"
     label = {'refund': 'refunds', 'cn': 'credit notes'}
     flagged = []
     for store, r in rows.items():
-        if not r['rev']:
+        if not all(r['rev'].values()):
             continue
-        rate = {k: r[k] / r['rev'] for k in ('refund', 'cn')}
+        rate = {k: r[k] / r['rev'][k] for k in kinds}
         both = r['refund'] + r['cn']
         over = {'refund': rate['refund'] > REFUND_LIMIT, 'cn': rate['cn'] > net['cn']}
         high = over['refund'] or over['cn']
-        block = {'through': through, 'rev': round(r['rev']), 'refund': round(r['refund']), 'cn': round(r['cn']),
+        block = {'through': through['refund'], 'cnThrough': through['cn'], 'refund': round(r['refund']), 'cn': round(r['cn']),
                  'refundCount': r['refundCount'], 'cnCount': r['cnCount'], 'refundRate': round(rate['refund'], 4),
-                 'cnRate': round(rate['cn'], 4), 'rate': round(both / r['rev'], 4), 'netRefundRate': round(net['refund'], 4),
+                 'cnRate': round(rate['cn'], 4), 'rate': round(rate['refund'] + rate['cn'], 4), 'netRefundRate': round(net['refund'], 4),
                  'netCnRate': round(net['cn'], 4), 'netRate': round(net_all, 4), 'high': high}
         if high:
             parts = [k for k in ('refund', 'cn') if over[k]]
             limit = {'refund': f"the {REFUND_LIMIT * 100:.1f}% limit", 'cn': f"the all-store average of {net['cn'] * 100:.1f}%"}
             figs = '; '.join(f"{label[k]} {inr(r[k])} over {r[k + 'Count']} item{'s' if r[k + 'Count'] != 1 else ''}, {rate[k] * 100:.1f}% of revenue "
                              f"({'above' if over[k] else 'not above'} {limit[k]})" for k in ('refund', 'cn') if r[k])
-            detail = (f"{inr(both)} went back as refunds and credit notes in {period}, {both / r['rev'] * 100:.1f}% of the store's revenue. "
+            detail = (f"{inr(both)} went back as refunds and credit notes in {period}, {(rate['refund'] + rate['cn']) * 100:.1f}% of the store's revenue. "
                       f"{figs[0].upper() + figs[1:]}.")
             actions = []
-            why_line, main_why, one_off = store_reasons(store_why[store], net_why, returns, store, r, net['cn'])
+            why_line, main_why, one_off = store_reasons(store_why[store], store_why_rate[store], net_why, returns, store, r, net['cn'])
             if one_off:
                 actions.append(f"Check order {one_off} with HO first: it is most of this, so the store may not have a "
                                "wider problem.")
@@ -905,7 +905,7 @@ def main():
         through, net_rate, flagged = returns_watch(stores, subs, returns, last_day)
         if net_rate is not None:
             net_cn = next((v['returns']['netCnRate'] for v in stores.values() if 'returns' in v), 0)
-            watch = {'through': through, 'netRate': round(net_rate, 4), 'netCnRate': net_cn,
+            watch = {'through': through['refund'], 'cnThrough': through['cn'], 'netRate': round(net_rate, 4), 'netCnRate': net_cn,
                      'refundLimit': REFUND_LIMIT, 'stores': flagged}
 
     payload = {
@@ -925,7 +925,7 @@ def main():
     print(f"  NPS {nps_label or 'from index.html'}: {sum(1 for v in stores.values() if v.get('nps') is not None)} stores; "
           f"audit score from the report card: {sum(1 for s in stores if s in month_audit and s not in compliance)} stores.")
     if watch:
-        print(f"  refunds + CN through {watch['through']}: flagged when refunds > {REFUND_LIMIT * 100:.1f}% or CN > all-store "
+        print(f"  refunds through {watch['through']}, CN through {watch['cnThrough']}: flagged when refunds > {REFUND_LIMIT * 100:.1f}% or CN > all-store "
               f"{watch['netCnRate'] * 100:.1f}%; {len(watch['stores'])} stores called out: "
               + (', '.join(f"{s} (refund {stores[s]['returns']['refundRate'] * 100:.1f}%, CN {stores[s]['returns']['cnRate'] * 100:.1f}%)"
                            for s in watch['stores']) or 'none'))
