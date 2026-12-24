@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-23 13:09 (data for 2026-12-23))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-24 10:18 (data for 2026-12-24))",
  "months": [
   {
    "key": "2026-09",
@@ -19,7 +19,7 @@
   {
    "key": "2026-12",
    "label": "Dec",
-   "range": "17–23 Dec"
+   "range": "17–24 Dec"
   }
  ],
  "stores": {
@@ -36,6 +36,11 @@
    ],
    "2026-11": [
     5,
+    0,
+    0
+   ],
+   "2026-12": [
+    2,
     0,
     0
    ]
@@ -162,7 +167,7 @@
     1
    ],
    "2026-12": [
-    2,
+    4,
     0,
     1
    ]
@@ -277,6 +282,11 @@
     4,
     2,
     0
+   ],
+   "2026-12": [
+    5,
+    0,
+    0
    ]
   },
   "Sindhu Bhavan Marg": {
@@ -364,7 +374,7 @@
     0
    ],
    "2026-12": [
-    6,
+    7,
     0,
     0
    ]
@@ -778,6 +788,22 @@
      "IND-460379",
      "+919823129428",
      "Midnight Blue Mid-Rise Stretch Jeans (Blue / 30)"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-23",
+     "IND-473970",
+     "+917499959856",
+     "Langston Blended Wool Checked Quilted Shacket - Brown (Brown / 42)"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-473705",
+     "+917499959856",
+     "Signature Flat Knit Jacquard Johnny Polo - Dark Blue (Navy / M); White Wrinkle-Free Bamboo Blend Satin Shirt (White / 40)"
     ]
    ]
   },
@@ -1669,6 +1695,20 @@
      "IND-473781",
      "+919076023104",
      "White Luxe Satin Shirt (White / 42)"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-473901",
+     "+919076023104",
+     "Pavilion Twill Tie - Black; Giza Cotton Herringbone Shirt - Sky Blue; Cotton White Poplin Shirt - Trial; Giza Cotton Black Broad Herringbone Shirt (Black / 40); Giza Cotton Herringbone Shirt - Black x2; Easy-care Cotton Poplin Shirt - White x2"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-473024",
+     "+919076023104",
+     "Maroon Textured Dobby Shirt (Maroon / 38); Wrinkle-free Bamboo-Blend Twill Shirt - Pink"
     ]
    ]
   },
@@ -2233,6 +2273,43 @@
      "+919182500181",
      "Wrinkle-free Bamboo-Blend Twill Shirt - Lavender; Montford Checked Dress Pants - Dark Grey (Dark Grey / 34); Valmont Two-Tone Structured Dress Pants - Navy (Navy / 34); Harlow - 51753 SOKTAS BESPOKE; Wrinkle-Free Oxford Shirt - Blue; The Best Dressed Guest  (Nicopolis Plus  SRTW1106); Wrinkle-Free Bamboo-Blend Stretch Broad Twill Shirt - Grey"
     ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-23",
+     "IND-473546",
+     "+919867465282",
+     "Pink Bold Twill Cotton-Lyocell Shirt (Pink / 40); Paramount Dress Pants - Navy (Navy / 32)"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-472901",
+     "+919867465282",
+     "Signature Flat Knit Jacquard Johnny Polo - Navy (Navy / S); White Popover Linen-Lyocell Shirt (White / 38)"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-473929",
+     "+919867465282",
+     "Signature Flat Knit Long Sleeve  Polo - Charcoal Grey (Charcoal Grey / M); Sterling Metal Cufflinks - Silver"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-473937",
+     "+919867465282",
+     "Mauve Linen Lyocell Shirt (LAVENDER / 38); Giza Cotton Light Green Checked Shirt (Light Green / 38)"
+    ],
+    [
+     0,
+     "2026-12-24",
+     "IND-473205",
+     "+919867465282",
+     "Dark Grey Cotton Corduroy Shirt (Dark Grey / 40); Navy Popover Linen-Lyocell Shirt (Navy / 40)"
+    ]
    ]
   },
   "Sindhu Bhavan Marg": {
@@ -2792,6 +2869,13 @@
      "IND-473452",
      "+919059947309",
      "The Paramount Blazer - Black (Black / 38)"
+    ],
+    [
+     0,
+     "2026-12-23",
+     "IND-473808",
+     "+919059947309",
+     "Blue Wrinkle-Free Stretch Twill Shirt (Blue / 38); Wilton Structured Mid-Rise Dress Pants - Grey (Grey / 32); The Windsor Melange Dress Pants - Brown (Brown / 32); Navy Wrinkle-Free Stretch Twill Shirt (Navy / 38); Black Wrinkle-Free Stretch Twill Shirt (Black / 38); Elevate Everyday Stretch Chinos - Beige (Beige / 32); Hartwell Structured Mid-Rise  Dress Pants - Grey (Grey / 32)"
     ]
    ]
   },
