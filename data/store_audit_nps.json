@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-24 23:30 (data for 2026-12-24))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-25 09:05 (data for 2026-12-25))",
  "months": [
   {
    "key": "2026-09",
@@ -19,7 +19,7 @@
   {
    "key": "2026-12",
    "label": "Dec",
-   "range": "19–24 Dec"
+   "range": "19–25 Dec"
   }
  ],
  "stores": {
@@ -697,6 +697,11 @@
     3,
     0,
     1
+   ],
+   "2026-12": [
+    1,
+    0,
+    0
    ]
   },
   "Phoenix Lucknow": {
@@ -12555,6 +12560,15 @@
      "IND-457430",
      "+918802854457",
      "Luthai Cotton Lyocell Twill Shirt - White"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-25",
+     "IND-474342",
+     "+919899486123",
+     "Giza Cotton Glen Plaid Checked Shirt - Navy"
     ]
    ]
   },
