@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-26 10:55 (data for 2026-12-26))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-27 02:24 (data for 2026-12-27))",
  "months": [
   {
    "key": "2026-09",
@@ -19,7 +19,7 @@
   {
    "key": "2026-12",
    "label": "Dec",
-   "range": "17–25 Dec"
+   "range": "17–27 Dec"
   }
  ],
  "stores": {
@@ -167,9 +167,9 @@
     1
    ],
    "2026-12": [
-    10,
+    11,
     0,
-    1
+    2
    ]
   },
   "KNK Chennai": {
@@ -357,7 +357,7 @@
     1
    ],
    "2026-12": [
-    2,
+    3,
     0,
     0
    ]
@@ -696,6 +696,11 @@
    ],
    "2026-11": [
     5,
+    0,
+    0
+   ],
+   "2026-12": [
+    1,
     0,
     0
    ]
@@ -1810,6 +1815,20 @@
      "IND-474912",
      "+919076023104",
      "Giza Cotton Navy Twill Striped Shirt (Navy / 40)"
+    ],
+    [
+     0,
+     "2026-12-26",
+     "IND-475119",
+     "+919076023104",
+     "Wrinkle-Free Bamboo-Blend Stretch Oxford Shirt - Bluish Grey; Whitlock Striped Relaxed Neapolitan Pants - Navy (Navy / 32); Maroon 8-Wales Corduroy Shirt (Maroon / 42); Redmond Melange Relaxed Neapolitan Pants - Brown (Brown / 32); Marleston - Manhattan Farbriano Bespoke; Heritage Merino Wool Rich Blend Johnny Polo Sweater - Brown (Brown / M); Tolland Seersucker Relaxed Neapolitan Pants - Brown (Brown / 32); Wrinkle-Free Oxford Shirt - Blue; Soktas Dobby Shirt - Yellow; Munich - Manhattan Farbriano Bespoke"
+    ],
+    [
+     2,
+     "2026-12-27",
+     "IND-471706",
+     "+23276616929",
+     "Journey Linen - C - Thomas Mason Bespoke x2; Cotton White Poplin Shirt - Trial"
     ]
    ]
   },
@@ -2395,13 +2414,6 @@
     [
      0,
      "2026-12-23",
-     "IND-472901",
-     "+919867465282",
-     "Signature Flat Knit Jacquard Johnny Polo - Navy (Navy / S); White Popover Linen-Lyocell Shirt (White / 38)"
-    ],
-    [
-     0,
-     "2026-12-23",
      "IND-473929",
      "+919867465282",
      "Signature Flat Knit Long Sleeve  Polo - Charcoal Grey (Charcoal Grey / M); Sterling Metal Cufflinks - Silver"
@@ -2454,6 +2466,13 @@
      "IND-474723",
      "+919867465282",
      "Rust Cotton Striped Shirt (Rust / 38)"
+    ],
+    [
+     0,
+     "2026-12-26",
+     "IND-472901",
+     "+919867465282",
+     "Signature Flat Knit Jacquard Johnny Polo - Navy (Navy / S); White Popover Linen-Lyocell Shirt (White / 38)"
     ]
    ]
   },
@@ -2871,6 +2890,13 @@
      "IND-471081",
      "+919935210785",
      "Mainz - Manhattan Farbriano Bespoke; Wrinkle-Free Bamboo-Blend Stretch Oxford Shirt - White; MFW9431 - Akoya - Manhattan Farbriano Bespoke x2; SCALA - REID & TAYLOR BESPOKE; MFW9438 - Greenock  - Manhattan Farbriano Bespoke; Munich - Manhattan Farbriano Bespoke"
+    ],
+    [
+     0,
+     "2026-12-26",
+     "IND-461086",
+     "+918768761009",
+     "Washed Oxford Shirt - Navy; Washed Oxford Shirt - White"
     ]
    ]
   },
@@ -4296,6 +4322,15 @@
      "IND-454080",
      "+919899833185",
      "Giza Cotton Bengal Striped Shirt - Pink"
+    ]
+   ],
+   "2026-12": [
+    [
+     0,
+     "2026-12-26",
+     "IND-474978",
+     "+919899211161",
+     "Nomad Light Green Cotton Co-ord Shirt (Light Green / 40); Giza Cotton White Broad Herringbone Shirt (White / 40); Nomad Beige Cotton Co-ord Shirt (Beige / 40); White Wrinkle-Free Stretch Twill Shirt (White / 40); Lavender & White Lyocell Striped Shirt (Lavender / 40); Giza Cotton Light Green Checked Shirt (Light Green / 40); Luxe Journey Zipper Hoodie - Brown (Brown / M)"
     ]
    ]
   }
