@@ -537,8 +537,8 @@ def read_values(path):
 
 
 def pdate(s):
-    s = str(s).strip()
-    for fmt in ('%d %b %Y', '%Y-%m-%d', '%m/%d/%Y', '%d/%m/%Y'):
+    s = re.sub(r'^(\d{1,2})(st|nd|rd|th)\b', r'\1', str(s).strip(), flags=re.I)   # '4th Dec 2026'
+    for fmt in ('%d %b %Y', '%d %B %Y', '%Y-%m-%d', '%m/%d/%Y', '%d/%m/%Y'):
         try:
             return dt.datetime.strptime(s, fmt).date()
         except ValueError:
@@ -578,7 +578,7 @@ def effort(logs, c):
         inc(e, 'bills_listed')
         if due:
             inc(e, 'bills_due')
-        if cell(r, 3):
+        if cell(r, 3) or cell(r, 4) in ('Yes', 'No'):   # outcome filled without a call date still counts
             inc(e, 'called')
             if due:
                 inc(e, 'called_due')
@@ -619,19 +619,29 @@ def effort(logs, c):
         if cell(r, 6) == 'Yes':
             inc(e, 'clips')
     training = []
+    # columns by header: 'Held on' or 'Held on (Intervention n)', 'Scheduled (Intervention n)', 'Stylists trained', 'Test score %'
+    hdr = [str(x).strip().lower() for x in (tabs.get('Training log') or [[]])[0]]
+    held_c = [j for j, x in enumerate(hdr) if x.startswith('held on')]
+    sched_c = [j for j, x in enumerate(hdr) if x.startswith('scheduled')]
+    trained_c = next((j for j, x in enumerate(hdr) if x.startswith('stylists trained')), None)
+    score_c = next((j for j, x in enumerate(hdr) if x.startswith('test score')), None)
+    today = dt.date.today()
     for r in rows('Training log'):
-        held = pdate(cell(r, 4))
-        planned = pdate(cell(r, 3))
+        dates = sorted({d for d in (pdate(cell(r, j)) for j in held_c) if d})
+        held = [d for d in dates if d <= today]
+        nxt = sorted({d for d in (pdate(cell(r, j)) for j in sched_c) if d} | {d for d in dates if d > today})
+        planned = pdate(cell(r, 3)) or (nxt[0] if nxt else None)
         score = None
         try:
-            score = float(cell(r, 6).rstrip('%'))
-            score = score / 100 if score > 1 else score
+            score = float(cell(r, score_c).rstrip('%')) if score_c is not None else None
+            score = score / 100 if score is not None and score > 1 else score
         except ValueError:
             pass
         training.append({'cohort': cell(r, 0), 'store': r[1], 'session': cell(r, 2),
                          'planned': planned.isoformat() if planned else (cell(r, 3) or 'TBD'),
-                         'held': held.isoformat() if held else None,
-                         'trained': cell(r, 5), 'score': score})
+                         'held': held[-1].isoformat() if held else None,
+                         'held_all': [d.isoformat() for d in held], 'next': [d.isoformat() for d in nxt],
+                         'trained': cell(r, trained_c) if trained_c is not None else '', 'score': score})
     return {'stores': out, 'training': training}
 
 
