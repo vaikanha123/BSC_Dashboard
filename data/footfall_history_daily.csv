@@ -14709,7 +14709,7 @@ date,store,new,repeat,total
 2026-12-25,"Mall of India, Noida",7.0,3.0,10.0
 2026-12-25,Oberoi Mall Store,3.0,16.0,19.0
 2026-12-25,Oberoi Sky City,25.0,2.0,27.0
-2026-12-25,PMC Viman Nagar Pune,18.0,2.0,20.0
+2026-12-25,PMC Viman Nagar Pune,18.0,1.0,19.0
 2026-12-25,"Pali Hill, Bandra",12.0,13.0,25.0
 2026-12-25,Phoenix Marketcity Kurla,12.0,3.0,15.0
 2026-12-25,"Phoenix Marketcity, Whitefield",12.0,2.0,14.0
@@ -14743,7 +14743,7 @@ date,store,new,repeat,total
 2026-12-26,"Mall of India, Noida",15.0,5.0,20.0
 2026-12-26,Oberoi Mall Store,12.0,4.0,16.0
 2026-12-26,Oberoi Sky City,26.0,7.0,33.0
-2026-12-26,PMC Viman Nagar Pune,33.0,,33.0
+2026-12-26,PMC Viman Nagar Pune,33.0,3.0,36.0
 2026-12-26,"Pali Hill, Bandra",9.0,11.0,20.0
 2026-12-26,Phoenix Marketcity Kurla,9.0,4.0,13.0
 2026-12-26,"Phoenix Marketcity, Whitefield",10.0,11.0,21.0
@@ -14791,3 +14791,36 @@ date,store,new,repeat,total
 2026-12-27,South Ex.,2.0,4.0,6.0
 2026-12-27,Vegas Dwarka,13.0,3.0,16.0
 2026-12-27,Viviana Mall,20.0,16.0,36.0
+2026-12-28,Ambience Vasant Kunj,9.0,1.0,10.0
+2026-12-28,Andheri,2.0,6.0,8.0
+2026-12-28,DLF Midtown - Moti Nagar,2.0,1.0,3.0
+2026-12-28,Express Avenue,15.0,2.0,17.0
+2026-12-28,Gurugram,5.0,4.0,9.0
+2026-12-28,Indiranagar,8.0,5.0,13.0
+2026-12-28,Inorbit Mall Malad West,17.0,0.0,17.0
+2026-12-28,Inorbit mall Hyderabad,22.0,1.0,23.0
+2026-12-28,Jaipur Store,1.0,5.0,6.0
+2026-12-28,Jubilee Hills,6.0,6.0,12.0
+2026-12-28,Juhu Store,4.0,3.0,7.0
+2026-12-28,KNK Chennai,7.0,7.0,14.0
+2026-12-28,"Kalaghoda, Fort",26.0,12.0,38.0
+2026-12-28,Kemps Corner,6.0,15.0,21.0
+2026-12-28,Khan Market,6.0,4.0,10.0
+2026-12-28,Kochi Store,1.0,0.0,1.0
+2026-12-28,Koregaon Park,5.0,8.0,13.0
+2026-12-28,LakeShore Mall,10.0,0.0,10.0
+2026-12-28,Lavelle Road,0.0,3.0,3.0
+2026-12-28,"Mall of India, Noida",10.0,1.0,11.0
+2026-12-28,Oberoi Mall Store,5.0,4.0,9.0
+2026-12-28,Oberoi Sky City,25.0,2.0,27.0
+2026-12-28,PMC Viman Nagar Pune,16.0,0.0,16.0
+2026-12-28,"Pali Hill, Bandra",11.0,12.0,23.0
+2026-12-28,Phoenix Marketcity Kurla,15.0,5.0,20.0
+2026-12-28,"Phoenix Marketcity, Whitefield",12.0,6.0,18.0
+2026-12-28,Phoenix Palassio,8.0,5.0,13.0
+2026-12-28,Sarath City-Hyderabad,19.0,7.0,26.0
+2026-12-28,Shakespearesarani,4.0,3.0,7.0
+2026-12-28,Sindhu Bhavan Marg,8.0,5.0,13.0
+2026-12-28,South Ex.,5.0,4.0,9.0
+2026-12-28,Vegas Dwarka,6.0,0.0,6.0
+2026-12-28,Viviana Mall,13.0,5.0,18.0
