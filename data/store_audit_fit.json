@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-30 10:24 (data for 2026-12-30))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-30 12:40 (data for 2026-12-30))",
  "months": [
   {
    "key": "2026-09",
@@ -19,7 +19,7 @@
   {
    "key": "2026-12",
    "label": "Dec",
-   "range": "17–29 Dec"
+   "range": "17–30 Dec"
   }
  ],
  "stores": {
@@ -126,6 +126,11 @@
     2,
     2,
     0
+   ],
+   "2026-12": [
+    0,
+    0,
+    1
    ]
   },
   "Kalaghoda, Fort": {
@@ -1432,6 +1437,15 @@
      "IND-454838",
      "+916305755817",
      "Trevano 4-Way Stretch Relaxed Neapolitan Dress Pants – Black (Black / 30)"
+    ]
+   ],
+   "2026-12": [
+    [
+     2,
+     "2026-12-30",
+     "IND-475641",
+     "+918328025446",
+     "Luxe Cotton Oversized T-shirt -  White (White / S); Luxe Cotton Oversized T-shirt -  Navy (Navy / S)"
     ]
    ]
   },
