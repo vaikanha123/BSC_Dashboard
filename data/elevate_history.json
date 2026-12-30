@@ -3138,9 +3138,9 @@
 {
 "store": "Gurugram",
 "cohort": "NPS",
-"value": null,
+"value": 0.0,
 "earned": 0,
-"based": "0 replies: 0 promoters, 0 detractors"
+"based": "1 replies: 0 promoters, 0 detractors"
 },
 {
 "store": "Ambience VK",
@@ -3152,9 +3152,9 @@
 {
 "store": "Palassio",
 "cohort": "NPS",
-"value": 100.0,
+"value": 50.0,
 "earned": 0,
-"based": "3 replies: 3 promoters, 0 detractors"
+"based": "4 replies: 3 promoters, 1 detractors"
 },
 {
 "store": "Andheri",
@@ -3292,9 +3292,9 @@
 {
 "store": "Select City",
 "cohort": "Conversion",
-"value": 0.16749,
-"earned": -315677,
-"based": "34 new sales / 203 new walk-ins"
+"value": 0.17371,
+"earned": -318701,
+"based": "37 new sales / 213 new walk-ins"
 },
 {
 "store": "Palassio",
