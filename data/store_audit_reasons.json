@@ -1245,6 +1245,21 @@
 "Fit issue",
 "The customer requestes to cancel the order due to the fit issue and wants a refund. The refund request has been raised by the store team.",
 ""
+],
+"2026-12-30|IND-475581": [
+"General Feedback",
+"Clicked By mistake",
+"Clicked By mistake"
+],
+"2026-12-29|IND-474166": [
+"No response",
+"Busy hence asked for a call back. Whatsapp message sent",
+""
+],
+"2026-12-29|IND-467535": [
+"No response",
+"Voice message. Sent WA message",
+""
 ]
 },
 "fit": {
@@ -1691,7 +1706,7 @@
 "2026-12-21|IND-472288": [
 "Fit issue",
 "No Answer WA Sent",
-""
+"- The garment is ready and he collect from the store today."
 ],
 "2026-12-22|IND-464459": [
 "No response",
@@ -1756,6 +1771,11 @@
 "2026-12-28|IND-474088": [
 "Fit issue",
 "The customer requested the same measurements as his previous order, and the measurements are identical except for a 0.5-inch reduction in length. However, he still reports a sizing issue from the waist to the bottom, stating that the garment fit differs from…",
+""
+],
+"2026-12-30|IND-475641": [
+"No response",
+"Voice message. Sent WA message",
 ""
 ]
 }

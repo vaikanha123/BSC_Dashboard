@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-31 07:07 (data for 2026-12-31))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2026-12-31 10:39 (data for 2026-12-31))",
  "months": [
   {
    "key": "2026-09",
@@ -19,7 +19,7 @@
   {
    "key": "2026-12",
    "label": "Dec",
-   "range": "17–30 Dec"
+   "range": "17–31 Dec"
   }
  ],
  "stores": {
@@ -194,7 +194,7 @@
     1
    ],
    "2026-12": [
-    18,
+    19,
     0,
     1
    ]
@@ -2394,6 +2394,13 @@
      "IND-476614",
      "+919136212774",
      "Giza Cotton White Twill Shirt (White / 40); 2-Ply Egyptian Cotton Pink Micro Dobby Shirt (Pink / 40)"
+    ],
+    [
+     0,
+     "2026-12-31",
+     "IND-473698",
+     "+919136212774",
+     "Windsor - SRT21047 Reid & Taylor Bespoke"
     ]
    ]
   },
