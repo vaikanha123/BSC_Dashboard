@@ -1260,6 +1260,46 @@
 "No response",
 "Voice message. Sent WA message",
 ""
+],
+"2026-12-30|IND-476482": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-30|IND-457619": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-31|IND-471832": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-31|IND-471698": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-30|IND-474179": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-31|IND-474725": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-30|IND-475921": [
+"Not tagged",
+"Sent WA message",
+""
+],
+"2026-12-30|IND-475807": [
+"Not tagged",
+"Sent WA message",
+""
 ]
 },
 "fit": {
@@ -1774,7 +1814,7 @@
 ""
 ],
 "2026-12-30|IND-475641": [
-"No response",
+"Fit issue",
 "Voice message. Sent WA message",
 ""
 ]
