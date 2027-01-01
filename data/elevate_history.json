@@ -3315,9 +3315,9 @@
 {
 "store": "Mall of India",
 "cohort": "NPS",
-"value": 57.14286,
+"value": 62.5,
 "earned": 0,
-"based": "7 replies: 5 promoters, 1 detractors"
+"based": "8 replies: 6 promoters, 1 detractors"
 },
 {
 "store": "Gurugram",
@@ -3329,16 +3329,16 @@
 {
 "store": "Ambience VK",
 "cohort": "NPS",
-"value": 25.0,
+"value": 0.0,
 "earned": 0,
-"based": "4 replies: 2 promoters, 1 detractors"
+"based": "5 replies: 2 promoters, 2 detractors"
 },
 {
 "store": "Palassio",
 "cohort": "NPS",
-"value": 66.66667,
+"value": 60.0,
 "earned": 0,
-"based": "6 replies: 5 promoters, 1 detractors"
+"based": "5 replies: 4 promoters, 1 detractors"
 },
 {
 "store": "Andheri",
@@ -3448,9 +3448,9 @@
 {
 "store": "LakeShore",
 "cohort": "Conversion",
-"value": 0.15051,
-"earned": -85719,
-"based": "59 new sales / 392 new walk-ins"
+"value": 0.1525,
+"earned": -79628,
+"based": "61 new sales / 400 new walk-ins"
 },
 {
 "store": "Gurugram",
