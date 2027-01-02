@@ -1,5 +1,5 @@
 {
- "source": "WhatsApp survey sheet (Bitespeed, last reply: 2027-01-01 08:40 (data for 2027-01-01))",
+ "source": "WhatsApp survey sheet (Bitespeed, last reply: 2027-01-02 10:36 (data for 2027-01-02))",
  "months": [
   {
    "key": "2026-09",
@@ -20,6 +20,11 @@
    "key": "2026-12",
    "label": "Dec",
    "range": "17–31 Dec"
+  },
+  {
+   "key": "2027-01",
+   "label": "Jan",
+   "range": "1–2 Jan"
   }
  ],
  "stores": {
@@ -150,7 +155,12 @@
     2
    ],
    "2026-12": [
-    47,
+    45,
+    0,
+    1
+   ],
+   "2027-01": [
+    10,
     0,
     1
    ]
@@ -194,9 +204,14 @@
     1
    ],
    "2026-12": [
-    23,
+    22,
     0,
     1
+   ],
+   "2027-01": [
+    5,
+    0,
+    0
    ]
   },
   "Inorbit Mall Malad West": {
@@ -263,6 +278,11 @@
     3,
     0,
     1
+   ],
+   "2027-01": [
+    1,
+    0,
+    1
    ]
   },
   "Shakespear Sarani": {
@@ -324,6 +344,11 @@
     9,
     0,
     1
+   ],
+   "2027-01": [
+    3,
+    0,
+    0
    ]
   },
   "South Ex.": {
@@ -346,6 +371,11 @@
     1,
     0,
     0
+   ],
+   "2027-01": [
+    0,
+    0,
+    1
    ]
   },
   "R.K. Salai": {
@@ -375,6 +405,11 @@
     4,
     0,
     0
+   ],
+   "2027-01": [
+    1,
+    0,
+    0
    ]
   },
   "Jubilee Hills": {
@@ -394,7 +429,12 @@
     0
    ],
    "2026-12": [
-    24,
+    23,
+    0,
+    0
+   ],
+   "2027-01": [
+    4,
     0,
     0
    ]
@@ -538,7 +578,12 @@
     1
    ],
    "2026-12": [
-    15,
+    14,
+    0,
+    0
+   ],
+   "2027-01": [
+    5,
     0,
     0
    ]
@@ -585,6 +630,11 @@
     1,
     0,
     0
+   ],
+   "2027-01": [
+    0,
+    0,
+    1
    ]
   },
   "Andheri": {
@@ -717,8 +767,8 @@
     0,
     2
    ],
-   "2026-12": [
-    2,
+   "2027-01": [
+    4,
     0,
     0
    ]
@@ -1636,13 +1686,6 @@
     [
      0,
      "2026-12-27",
-     "IND-473659",
-     "+917658969141",
-     "Signature Flat Knit Long Sleeve  Polo - Blue Melange (Light Blue / S); Green Striped Jacquard Flat Knit Shirt (Green / 38); Ecru Modal Linen Popover Kurta (Ecru / 38); Heritage Merino Wool Rich Blend Johnny Polo Sweater - Beige (Beige / S)"
-    ],
-    [
-     0,
-     "2026-12-27",
      "IND-472999",
      "+917658969141",
      "White Luxe Cotton Linen Bandhgala Shirt (white / 40); BSC X Rid Burman Denim Shacket - Dark Blue (Dark Blue / 40); Signature Flat Knit Long Sleeve  Polo - Charcoal Grey (Charcoal Grey / L); Ridgeway Overdyed Twill Shacket - Maroon (Maroon / 40); Cotton Dobby Shirt - Dark Blue; Cotton Dobby Shirt - Navy; Tailored 4-Way Stretch Twill Smart Pants - Dark Grey (Dark Grey / 34); Midnight Blue Mid-Rise Stretch Jeans (Blue / 32); Flux 4-way Stretch Dress Pants - Grey (Grey / 36)"
@@ -1660,13 +1703,6 @@
      "IND-474097",
      "+917658969141",
      "Ashen Twill Nehru Jacket - Navy (Navy / 44)"
-    ],
-    [
-     0,
-     "2026-12-27",
-     "IND-474145",
-     "+917658969141",
-     "Brushed Twill Shirt - Green; Stretch Cotton Linen Striped Shirt - Green & White; Elevate Everyday Stretch Chinos - Black (Black / 42); Giza Cotton Herringbone Shirt - Dark Blue; Giza Cotton Micro-Checked Shirt - Mid Blue; Soktas Micro Dobby Shirt - Pink; Wrinkle-Free Bamboo-Blend Stretch Broad Twill Shirt - Navy"
     ],
     [
      0,
@@ -1954,6 +1990,85 @@
      "IND-474351",
      "+917658969141",
      "Washed Oxford Shirt - White"
+    ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-473659",
+     "+917658969141",
+     "Signature Flat Knit Long Sleeve  Polo - Blue Melange (Light Blue / S); Green Striped Jacquard Flat Knit Shirt (Green / 38); Ecru Modal Linen Popover Kurta (Ecru / 38); Heritage Merino Wool Rich Blend Johnny Polo Sweater - Beige (Beige / S)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477181",
+     "+917658969141",
+     "Giza Cotton Black Broad Herringbone Shirt (Black / 40)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477307",
+     "+917658969141",
+     ""
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477303",
+     "+917658969141",
+     ""
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-474145",
+     "+917658969141",
+     "Brushed Twill Shirt - Green; Stretch Cotton Linen Striped Shirt - Green & White; Elevate Everyday Stretch Chinos - Black (Black / 42); Giza Cotton Herringbone Shirt - Dark Blue; Giza Cotton Micro-Checked Shirt - Mid Blue; Soktas Micro Dobby Shirt - Pink; Wrinkle-Free Bamboo-Blend Stretch Broad Twill Shirt - Navy"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-474846",
+     "+917658969141",
+     "Head Massage; Oxford Striped Shirt - Light Blue; Giza Cotton Glen Plaid Checked Shirt - Pink; Merton - Manhattan Farbriano Bespoke; Stretch Cotton Glen Plaid Checked Shirt - Light blue & Grey; Royal Shave"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-473564",
+     "+917658969141",
+     "Tuxedo Placket; Wrinkle-free Bamboo-Blend Twill Shirt - White"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-473899",
+     "+917658969141",
+     "Soktas Micro Dobby Shirt - White x5"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477424",
+     "+917658969141",
+     "Giza Cotton Grey Bengal Striped Shirt (Grey / 40)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477544",
+     "+917658969141",
+     "Luxe Journey Joggers - Black (Black / L); Luxe Journey Zipper Hoodie - Brown (Brown / L)"
+    ],
+    [
+     2,
+     "2027-01-02",
+     "IND-477508",
+     "+919821052522",
+     "Blue Micro Square Print Shirt (Blue / 42); Paramount Dress Pants - Navy (Navy / 36); Paramount Dress Pants - Dark Grey (Dark Grey / 36)"
     ]
    ]
   },
@@ -2349,13 +2464,6 @@
     [
      0,
      "2026-12-30",
-     "IND-473684",
-     "+919136212774",
-     "Wrinkle-Free Bamboo-Blend Dobby Shirt - Dark Blue; Cotton Dobby Shirt - Dark Blue; Virello Melange Stretch Dress Pants - Grey (Dark Blue / 38); Paramount Dress Pants - Grey (Grey / 38); The Ellington Herringbone Formal Blazer - Navy (Navy / 42); Paramount Dress Pants - Black (Black / 38); Luthai Cotton Lyocell Twill Shirt - Navy"
-    ],
-    [
-     0,
-     "2026-12-30",
      "IND-473204",
      "+919136212774",
      "Brushed Twill Shirt - Green"
@@ -2443,6 +2551,43 @@
      "IND-477115",
      "+919136212774",
      "White Blended Linen Soft Washed Shirt (White / 40)"
+    ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-473684",
+     "+919136212774",
+     "Wrinkle-Free Bamboo-Blend Dobby Shirt - Dark Blue; Cotton Dobby Shirt - Dark Blue; Virello Melange Stretch Dress Pants - Grey (Dark Blue / 38); Paramount Dress Pants - Grey (Grey / 38); The Ellington Herringbone Formal Blazer - Navy (Navy / 42); Paramount Dress Pants - Black (Black / 38); Luthai Cotton Lyocell Twill Shirt - Navy"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477356",
+     "+919136212774",
+     "Signature Flat Knit Long Sleeve  Polo - Brown (Brown / M)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477410",
+     "+919136212774",
+     "Black Half-Sleeve Soft Washed Shirt (Black / 40); Prestige 100% Silk Striped Tie - Navy; Pink Cotton Linen Popover Kurta (Pink / 40); White Half-Sleeve Soft Washed Shirt (White / 40); Pavilion Striped Tie - Maroon; Ecru Modal Linen Bandhgala Kurta (Ecru / 40); Elevate Everyday Stretch Chinos - Black (Black / 36); Elevate Everyday Stretch Chinos - White (White / 36); Beige Modal Linen Bandhgala Kurta (beige / 40)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477440",
+     "+919136212774",
+     "White Wrinkle-Free Stretch Twill Shirt (White / 36)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477568",
+     "+919136212774",
+     "Wrinkle-Free Stretch Satin Shirt - Black; Dunescape Relaxed Linen Pants - Beige (Beige / 38); Soft Washed Linen Shirt - Navy; Elevate Everyday Stretch Chinos - Beige (Beige / 40); Ecru Textured Flat Knit Shirt (Ecru / 44); Wrinkle-Free Stretch Satin Shirt - Light Blue; Flux 4-way Stretch Dress Pants - Jet Black (Jet Black / 40)"
     ]
    ]
   },
@@ -2781,6 +2926,22 @@
      "IND-476487",
      "+919820215593",
      "Giza Cotton Maroon Micro Houndstooth Shirt (Maroon / 40)"
+    ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-475160",
+     "+917738622371",
+     "Wrinkle-Free Bamboo-Blend Stretch Broad Twill Shirt - Navy"
+    ],
+    [
+     2,
+     "2027-01-02",
+     "IND-474476",
+     "+918080081592",
+     "Paramount Dress Pants - Black (Black / 34); Wrinkle-Free Stretch Satin Shirt - White"
     ]
    ]
   },
@@ -3265,6 +3426,29 @@
      "+919725275811",
      "Signature Classic Button Polo - Navy (Navy / S)"
     ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-477302",
+     "+919725275811",
+     "Rust Modal Linen Popover Kurta (Rust / 40)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477352",
+     "+919725275811",
+     "100% Merino Wool Polo - Dark Green (Green / M); 100% Merino Wool Polo - Dark Green (Green / L); Nomad Light Green Cotton Co-ord Shirt (Light Green / 40); Nomad Mid-Rise Lounge Pants - Light Green (Light Green / 32); White Blended Linen Soft Washed Shirt (White / 38); Nomad Mid-Rise Lounge Pants - Grey (Grey / 32); Black Blended Linen Soft Washed Shirt (Black / 38); Nomad Grey Cotton Co-ord Shirt (Grey / 40); Dunescape Relaxed Linen Pants - Brown (Brown / 30); Dark Blue Oxford Shirt (Dark Blue / 40); Imperial Corduroy Ready-to-Wear Chinos - Camel (Camel / 32); Lyocell Wool Stretch Johnny Polo - Coffee Brown (Brown / S); Ecru Blended Linen Soft Washed Shirt (Ecru / 38); Vale Johnny Polo Sweater - Black (Black / S); Elevate Everyday Stretch Chinos - Dark Olive (Dark Olive / 32)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477369",
+     "+919725275811",
+     "Brown Washed Dobby Half-Sleeves Shirt (Brown / 40); Whitening"
+    ]
    ]
   },
   "South Ex.": {
@@ -3344,6 +3528,15 @@
      "IND-474033",
      "+919717271123",
      "Blue Cotton Broad Striped Shirt (Blue / 38)"
+    ]
+   ],
+   "2027-01": [
+    [
+     2,
+     "2027-01-01",
+     "IND-477069",
+     "+919811089955",
+     "Lavender Cotton Poplin Shirt (Lavender / 40); Pink Wrinkle-Free Stretch Twill Shirt (Pink / 40)"
     ]
    ]
   },
@@ -3519,6 +3712,15 @@
      "IND-471088",
      "+919927071715",
      "Wrinkle-free Bamboo-Blend Twill Shirt - Black; Soktas Dobby Shirt - White; MOP Button; Soktas Striped Shirt - Pink; Wrinkle-Free Bamboo-Blend Stretch Broad Twill Shirt - Brown; Soktas Micro Dobby Shirt - Blue; Soktas Micro Dobby Shirt - Peach; Luthai Cotton Lyocell Twill Shirt - Olive"
+    ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-472095",
+     "+919818930525",
+     "The Montclair 100% Linen Nehru Jacket - Beige (Beige / 48)"
     ]
    ]
   },
@@ -3778,16 +3980,39 @@
     [
      0,
      "2026-12-30",
+     "IND-476153",
+     "+919059947309",
+     "The Dewpoint Checked Blazer - Navy (Navy / 42); Laurent Twill Dress Pants - Navy (Navy / 32); Light Blue Cotton Lyocell Checked Shirt (LIGHT BLUE / 36)"
+    ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-474301",
+     "+919059947309",
+     "Soktas Satin Shirt - White"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-473400",
+     "+919059947309",
+     "Windsor  - SRT21077 Reid & Taylor Bespoke; Markwell - Manhattan Farbriano Bespoke; Monrovia - Manhattan Farbriano Bespoke x2"
+    ],
+    [
+     0,
+     "2027-01-01",
      "IND-473764",
      "+919059947309",
      "Markwell - Manhattan Farbriano Bespoke x2; Malaga - Manhattan Farbriano Bespoke; Wrinkle-Free Oxford Shirt - White; Giza Cotton Houndstooth Shirt - Navy"
     ],
     [
      0,
-     "2026-12-30",
-     "IND-476153",
+     "2027-01-01",
+     "IND-477524",
      "+919059947309",
-     "The Dewpoint Checked Blazer - Navy (Navy / 42); Laurent Twill Dress Pants - Navy (Navy / 32); Light Blue Cotton Lyocell Checked Shirt (LIGHT BLUE / 36)"
+     "Olive Blended Linen Washed Shirt (Olive / 40); Midnight Blue Mid-Rise Stretch Jeans (Blue / 32); Dunescape Relaxed Linen Pants - Dark Olive (Dark Olive / 32)"
     ]
    ]
   },
@@ -4613,13 +4838,6 @@
     ],
     [
      0,
-     "2026-12-29",
-     "IND-473613",
-     "+918655976276",
-     "Flux 4-way Stretch Dress Pants - Jet Black (Jet Black / 34); Wrinkle-free Bamboo-Blend Twill Shirt - Dark Blue; 100% Linen Shirt -  Light ecru; Soktas Satin Shirt - White; Flux 4-way Stretch Dress Pants - Grey (Grey / 34); The Flux 4-Way Stretch Blazer - Jet Black (Black / 38); Exquisite Blended Wool Dress Pants - Grey (Grey / 32)"
-    ],
-    [
-     0,
      "2026-12-30",
      "IND-476399",
      "+918655976276",
@@ -4680,6 +4898,43 @@
      "IND-476663",
      "+918655976276",
      "Sole Mate Ribbed Socks - Black"
+    ]
+   ],
+   "2027-01": [
+    [
+     0,
+     "2027-01-01",
+     "IND-473613",
+     "+918655976276",
+     "Flux 4-way Stretch Dress Pants - Jet Black (Jet Black / 34); Wrinkle-free Bamboo-Blend Twill Shirt - Dark Blue; 100% Linen Shirt -  Light ecru; Soktas Satin Shirt - White; Flux 4-way Stretch Dress Pants - Grey (Grey / 34); The Flux 4-Way Stretch Blazer - Jet Black (Black / 38); Exquisite Blended Wool Dress Pants - Grey (Grey / 32)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477304",
+     "+918655976276",
+     "Sole Mate Ribbed Socks - Brown; Sole Mate Ribbed Socks - Light Olive"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-473904",
+     "+918655976276",
+     "GRANVILLE - SOKTAS BESPOKE"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477417",
+     "+918655976276",
+     "Sole Mate Ribbed Socks - Black x2"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477376",
+     "+918655976276",
+     ""
     ]
    ]
   },
@@ -4812,6 +5067,15 @@
      "IND-475854",
      "+919136963951",
      "Luxe Supima Cotton T-shirt - Black (Black / S); Signature Flat Knit Long Sleeve  Polo - Black (Black / M); Signature Flat Knit Long Sleeve  Polo - Charcoal Grey (Charcoal Grey / M); Signature Flat Knit Long Sleeve  Polo - Navy Melange (Navy / M); Luxe Supima Cotton T-shirt - Brown (Brown / S); Elevate Everyday Stretch Chinos - Black (Black / 30); Elevate Everyday Stretch Chinos - White (White / 30)"
+    ]
+   ],
+   "2027-01": [
+    [
+     2,
+     "2027-01-01",
+     "IND-475266",
+     "+919825613131",
+     "Signature Flat Knit Long Sleeve Polo - Choco (Choco / L); Easy-Care Stretch Cotton Striped Shirt - Grey; Signature Flat Knit Long Sleeve  Polo - Bottle Green (Bottle Green / L); Signature Flat Knit Long Sleeve  Polo - Charcoal Grey (Charcoal Grey / L); Flux 4-way Stretch Dress Pants - Navy (Navy / 32); Wrinkle-free Bamboo-Blend Twill Shirt - Pink; Flux 4-way Stretch Dress Pants - Grey (Grey / 32); Luxe Journey Zipper Hoodie - Black (Black / L)"
     ]
    ]
   },
@@ -5268,20 +5532,34 @@
      "Washed Oxford Shirt - Olive; Soktas Soft Twill Shirt - White; Washed Oxford Shirt - White"
     ]
    ],
-   "2026-12": [
+   "2027-01": [
     [
      0,
-     "2026-12-30",
-     "IND-476192",
+     "2027-01-01",
+     "IND-477067",
      "+919867529094",
-     "Langston Blended Wool Checked Quilted Shacket - Brown (Brown / 42)"
+     "Signature Flat Knit Long Sleeve  Polo - Maroon (Maroon / M)"
     ],
     [
      0,
-     "2026-12-30",
+     "2027-01-01",
      "IND-476244",
      "+919867529094",
      "Huxley Blended Wool Tweed Quilted Shacket - Beige (Beige / 40)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-477312",
+     "+919867529094",
+     "White Micro Dobby Shirt (White / 40) x2; Giza Cotton Black Broad Herringbone Shirt (Black / 40); 2-Ply Egyptian Cotton White Royal Oxford Shirt (White / 40); Concord Dress Pants - Deep Black (Black / 32); 2-Ply Egyptian Cotton White Royal Oxford Shirt (White / 42); Maroon Textured Dobby Shirt (Maroon / 40); Giza Cotton Black Broad Herringbone Shirt (Black / 42)"
+    ],
+    [
+     0,
+     "2027-01-01",
+     "IND-476192",
+     "+919867529094",
+     "Langston Blended Wool Checked Quilted Shacket - Brown (Brown / 42)"
     ]
    ]
   },
